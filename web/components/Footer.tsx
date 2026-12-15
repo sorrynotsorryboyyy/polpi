@@ -17,7 +17,7 @@ export function Footer({ dict, lang }: { dict: Dictionary; lang: Locale }) {
           <Link href={`/${lang}/privacy`} className="hover:text-fg">{dict.footer.privacy}</Link>
         </nav>
       </div>
-      <p className="mx-auto mt-8 max-w-6xl px-4 text-xs text-muted sm:px-6">© Vouchr</p>
+      <p className="mx-auto mt-8 max-w-6xl px-4 text-xs text-muted sm:px-6">© Polpi</p>
     </footer>
   );
 }

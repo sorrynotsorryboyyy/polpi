@@ -7,8 +7,8 @@ import { Mascot } from "./Mascot";
 
 type Status = "idle" | "submitting" | "success" | "invalid" | "invite" | "error";
 
-const field =
-  "mt-1.5 w-full rounded-2xl border-2 border-border bg-bg px-4 py-3 text-base font-normal outline-none transition focus:border-frog";
+export const field =
+  "mt-1.5 w-full rounded-2xl border-2 border-border bg-bg px-4 py-3 text-base font-normal outline-none transition focus:border-octo";
 
 export function WaitlistForm({ dict, lang }: { dict: Dictionary; lang: Locale }) {
   const t = dict.waitlist;
@@ -43,8 +43,8 @@ export function WaitlistForm({ dict, lang }: { dict: Dictionary; lang: Locale })
 
   if (status === "success") {
     return (
-      <div role="status" className="card rounded-3xl border-2 border-frog bg-surface p-8 text-center">
-        <Mascot pose="wave" className="hop mx-auto h-32 w-32" />
+      <div role="status" className="card rounded-3xl border-2 border-octo bg-surface p-8 text-center">
+        <Mascot pose="wave" className="float mx-auto h-32 w-32" />
         <p className="mt-4 font-display text-xl font-semibold">{t.success}</p>
       </div>
     );

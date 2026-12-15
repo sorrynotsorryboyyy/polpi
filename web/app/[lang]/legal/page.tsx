@@ -6,7 +6,7 @@ import { LegalPage } from "@/components/LegalPage";
 export async function generateMetadata({ params }: PageProps<"/[lang]/legal">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  return { title: `${getDictionary(lang).legal.legalTitle} — Vouchr`, robots: { index: false } };
+  return { title: `${getDictionary(lang).legal.legalTitle} — Polpi`, robots: { index: false } };
 }
 
 export default async function Legal({ params }: PageProps<"/[lang]/legal">) {

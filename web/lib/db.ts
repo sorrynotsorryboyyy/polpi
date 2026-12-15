@@ -36,7 +36,19 @@ export async function db() {
       );
       ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS guild_id TEXT;
       ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS member_count INTEGER;
-      ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS member_count_at TIMESTAMPTZ;`
+      ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS member_count_at TIMESTAMPTZ;
+      CREATE TABLE IF NOT EXISTS advertisers (
+        id          SERIAL PRIMARY KEY,
+        email       TEXT NOT NULL UNIQUE,
+        name        TEXT NOT NULL,
+        kind        TEXT NOT NULL,
+        link        TEXT,
+        budget      TEXT NOT NULL,
+        message     TEXT,
+        lang        TEXT NOT NULL,
+        created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+      );`
     )
     .then(() => undefined)
     .catch((err) => {

@@ -10,25 +10,63 @@ function SectionTitle({ title, subtitle }: { title: string; subtitle?: string })
   );
 }
 
-const STEP_POSES = ["wave", "sit", "jump"] as const;
+type Steps = Dictionary["how"]["advertisers"];
+
+function StepColumn({ group, emoji, tone }: { group: Steps; emoji: string; tone: "accent" | "brand" }) {
+  const badge = tone === "accent" ? "bg-accent text-accent-fg" : "bg-octo text-white";
+  return (
+    <div className="card rounded-3xl border-2 border-border bg-surface p-6 sm:p-8">
+      <h3 className="flex items-center gap-3 text-2xl font-semibold">
+        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-soft text-2xl" aria-hidden="true">{emoji}</span>
+        {group.title}
+      </h3>
+      <ol className="mt-6 space-y-5">
+        {group.steps.map((step, i) => (
+          <li key={step.title} className="flex gap-4">
+            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-display font-bold ${badge}`}>{i + 1}</span>
+            <div>
+              <h4 className="font-display text-lg font-semibold">{step.title}</h4>
+              <p className="mt-1 text-muted">{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 export function HowItWorks({ dict }: { dict: Dictionary }) {
   return (
     <section id="how" className="scroll-mt-20 py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionTitle title={dict.how.title} subtitle={dict.how.subtitle} />
-        <ol className="mt-14 grid gap-6 md:grid-cols-3">
-          {dict.how.steps.map((step, i) => (
-            <li key={step.title} className="card relative rounded-3xl border-2 border-border bg-surface p-6 pt-8">
-              <span className="absolute -top-4 left-6 grid h-9 w-9 place-items-center rounded-full bg-accent font-display font-bold text-accent-fg">
-                {i + 1}
-              </span>
-              <Mascot pose={STEP_POSES[i % 3]} className="mx-auto h-24 w-24" />
-              <h3 className="mt-4 text-xl font-semibold">{step.title}</h3>
-              <p className="mt-2 text-muted">{step.text}</p>
+        <div className="relative mt-14 grid gap-6 md:grid-cols-2">
+          <StepColumn group={dict.how.advertisers} emoji="📣" tone="accent" />
+          <StepColumn group={dict.how.partners} emoji="🏠" tone="brand" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const POINT_POSES = ["sit", "jump", "wave"] as const;
+
+export function Points({ dict }: { dict: Dictionary }) {
+  const p = dict.points;
+  return (
+    <section className="bg-surface-2/60 py-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <SectionTitle title={p.title} subtitle={p.subtitle} />
+        <ol className="mt-12 grid gap-6 md:grid-cols-3">
+          {p.list.map((item, i) => (
+            <li key={item.title} className="card rounded-3xl border-2 border-border bg-surface p-6 text-center">
+              <Mascot pose={POINT_POSES[i % 3]} className="mx-auto h-24 w-24" />
+              <h3 className="mt-4 text-xl font-semibold">{item.title}</h3>
+              <p className="mt-2 text-muted">{item.text}</p>
             </li>
           ))}
         </ol>
+        <p className="mt-6 text-center text-xs text-muted">{p.note}</p>
       </div>
     </section>
   );

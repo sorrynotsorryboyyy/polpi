@@ -2,9 +2,9 @@
 
 :root {
   /* Brand (same in light and dark) */
-  --frog: #2fcb6e;
-  --frog-dark: #1f9e53;
-  --frog-belly: #c9f7d9;
+  --octo: #8b5cf6;
+  --octo-dark: #6d3fd6;
+  --octo-soft: #e6dcff;
   --cheek: #ff9bb3;
   --ink: #1b1433;
 
@@ -15,8 +15,8 @@
   --border: #eedcbf;
   --fg: #1b1433;
   --muted: #6b5f7a;
-  --brand: #13874a; /* green for text on light backgrounds */
-  --brand-soft: #d8f6e3;
+  --brand: #6d28d9; /* violet for text on light backgrounds */
+  --brand-soft: #ede4ff;
   --accent: #ff7a59; /* coral call-to-action */
   --accent-fg: #1b1433;
   --accent-soft: #ffe2d8;
@@ -33,8 +33,8 @@
     --border: #3a3160;
     --fg: #fff7ea;
     --muted: #b8aecb;
-    --brand: #4be38a;
-    --brand-soft: #1e3a33;
+    --brand: #b9a2ff;
+    --brand-soft: #2e2552;
     --accent: #ff8a6b;
     --accent-fg: #1b1433;
     --accent-soft: #4a2a33;
@@ -53,7 +53,7 @@
   --color-muted: var(--muted);
   --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
-  --color-frog: var(--frog);
+  --color-octo: var(--octo);
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
@@ -118,17 +118,17 @@ h3 {
   transform: translateY(1px);
 }
 
-/* The mascot hops gently */
-@keyframes hop {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(-14px) rotate(3deg); }
+/* The mascot floats gently */
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
 }
-.hop {
-  animation: hop 2.4s ease-in-out infinite;
+.float {
+  animation: float 3.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hop { animation: none; }
+  .float { animation: none; }
   .btn, .btn:hover, .btn:active { transform: none; transition: none; }
 }

@@ -64,7 +64,7 @@ export function NetworkStats({
 
   return (
     <p className={`flex flex-wrap items-center gap-x-2 text-sm font-semibold text-muted ${className}`}>
-      <span aria-hidden="true">🐸</span>
+      <span aria-hidden="true">🐙</span>
       {items.map((it, i) => (
         <span key={it.label}>
           {i > 0 && <span aria-hidden="true">· </span>}

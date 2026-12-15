@@ -1,83 +1,63 @@
 type Pose = "sit" | "wave" | "jump";
 
-const FROG = "var(--frog)";
-const DARK = "var(--frog-dark)";
-const BELLY = "var(--frog-belly)";
+const OCTO = "var(--octo)";
+const DARK = "var(--octo-dark)";
 const INK = "var(--ink)";
 const CHEEK = "var(--cheek)";
 
-/** Vouchr's original frog mascot, drawn inline so it follows the theme tokens. */
+// Tentacles, drawn as thick round strokes that curl at the tip.
+const FRONT = [
+  "M36 74 C30 88 20 96 26 106 C29 111 35 108 33 104",
+  "M48 78 C46 92 40 102 44 108 C47 112 52 109 50 105",
+  "M60 80 C62 92 56 100 60 108 C62 112 67 110 66 106",
+  "M72 78 C74 92 80 102 76 108 C73 112 68 109 70 105",
+  "M84 74 C90 88 100 96 94 106 C91 111 85 108 87 104",
+];
+const BACK_LEFT = "M30 68 C16 78 10 90 16 98";
+const BACK_RIGHT = "M90 68 C104 78 110 90 104 98";
+const WAVING = "M90 64 C104 58 110 46 104 34 C101 29 95 31 98 36";
+const SWIMMING = [
+  "M36 74 C24 84 12 86 8 80",
+  "M46 78 C40 94 30 104 22 106",
+  "M60 80 C60 96 58 106 56 112",
+  "M74 78 C80 94 90 104 98 106",
+  "M84 74 C96 84 108 86 112 80",
+];
+
+/** Polpi's original octopus mascot, drawn inline so it follows the theme tokens. */
 export function Mascot({ pose = "sit", className = "" }: { pose?: Pose; className?: string }) {
   return (
     <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
-      {/* Back legs */}
-      {pose === "jump" ? (
-        <g stroke={DARK} strokeWidth="9" strokeLinecap="round" fill="none">
-          <path d="M40 88 Q30 102 18 110" />
-          <path d="M80 88 Q90 102 102 110" />
-        </g>
-      ) : (
-        <g fill={DARK}>
-          <ellipse cx="30" cy="94" rx="16" ry="11" />
-          <ellipse cx="90" cy="94" rx="16" ry="11" />
-          <ellipse cx="24" cy="105" rx="12" ry="5" />
-          <ellipse cx="96" cy="105" rx="12" ry="5" />
-        </g>
-      )}
-      {pose === "jump" && (
-        <g fill={DARK}>
-          <ellipse cx="15" cy="111" rx="8" ry="4" />
-          <ellipse cx="105" cy="111" rx="8" ry="4" />
-        </g>
-      )}
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="9">
+        {pose !== "jump" && <path d={BACK_LEFT} stroke={DARK} />}
+        {pose === "sit" && <path d={BACK_RIGHT} stroke={DARK} />}
+        {(pose === "jump" ? SWIMMING : FRONT).map((d) => (
+          <path key={d} d={d} stroke={OCTO} />
+        ))}
+        {pose === "wave" && <path d={WAVING} stroke={OCTO} />}
+      </g>
 
-      {/* Body and belly */}
-      <ellipse cx="60" cy="72" rx="38" ry="31" fill={FROG} />
-      <ellipse cx="60" cy="82" rx="24" ry="17" fill={BELLY} />
+      {/* Head */}
+      <path d="M24 62 C24 30 42 14 60 14 C78 14 96 30 96 62 C96 78 82 84 60 84 C38 84 24 78 24 62 Z" fill={OCTO} />
+      <ellipse cx="48" cy="26" rx="10" ry="5" fill="#fff" opacity="0.25" transform="rotate(-20 48 26)" />
+      <g fill={DARK} opacity="0.45">
+        <circle cx="78" cy="27" r="3.5" />
+        <circle cx="86" cy="38" r="2.5" />
+        <circle cx="38" cy="38" r="2" />
+      </g>
 
       {/* Eyes */}
-      <circle cx="40" cy="44" r="15" fill={FROG} />
-      <circle cx="80" cy="44" r="15" fill={FROG} />
-      <circle cx="40" cy="43" r="10" fill="#fff" />
-      <circle cx="80" cy="43" r="10" fill="#fff" />
-      <circle cx="42" cy="45" r="5" fill={INK} />
-      <circle cx="82" cy="45" r="5" fill={INK} />
-      <circle cx="44" cy="43" r="1.6" fill="#fff" />
-      <circle cx="84" cy="43" r="1.6" fill="#fff" />
+      <circle cx="47" cy="52" r="10" fill="#fff" />
+      <circle cx="73" cy="52" r="10" fill="#fff" />
+      <circle cx="49" cy="54" r="5" fill={INK} />
+      <circle cx="75" cy="54" r="5" fill={INK} />
+      <circle cx="51" cy="52" r="1.6" fill="#fff" />
+      <circle cx="77" cy="52" r="1.6" fill="#fff" />
 
       {/* Cheeks and smile */}
-      <ellipse cx="33" cy="64" rx="6" ry="3.8" fill={CHEEK} opacity="0.85" />
-      <ellipse cx="87" cy="64" rx="6" ry="3.8" fill={CHEEK} opacity="0.85" />
-      <path d="M49 63 Q60 73 71 63" stroke={INK} strokeWidth="3" fill="none" strokeLinecap="round" />
-
-      {/* Arms */}
-      <g stroke={FROG} strokeWidth="9" strokeLinecap="round" fill="none">
-        {pose === "jump" && (
-          <>
-            <path d="M28 70 Q16 62 12 48" />
-            <path d="M92 70 Q104 62 108 48" />
-          </>
-        )}
-        {pose === "wave" && (
-          <>
-            <path d="M93 72 Q106 62 105 44" />
-            <path d="M30 76 Q24 84 30 90" stroke={DARK} />
-          </>
-        )}
-      </g>
-      {pose === "jump" && (
-        <g fill={FROG}>
-          <circle cx="12" cy="45" r="6" />
-          <circle cx="108" cy="45" r="6" />
-        </g>
-      )}
-      {pose === "wave" && <circle cx="105" cy="41" r="6.5" fill={FROG} />}
-      {pose === "sit" && (
-        <g fill={DARK}>
-          <ellipse cx="44" cy="92" rx="7" ry="4.5" />
-          <ellipse cx="76" cy="92" rx="7" ry="4.5" />
-        </g>
-      )}
+      <ellipse cx="35" cy="66" rx="6" ry="3.8" fill={CHEEK} opacity="0.85" />
+      <ellipse cx="85" cy="66" rx="6" ry="3.8" fill={CHEEK} opacity="0.85" />
+      <path d="M53 67 Q60 74 67 67" stroke={INK} strokeWidth="3" fill="none" strokeLinecap="round" />
     </svg>
   );
 }
@@ -86,16 +66,19 @@ export function Mascot({ pose = "sit", className = "" }: { pose?: Pose; classNam
 export function MascotHead({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <ellipse cx="32" cy="40" rx="27" ry="20" fill={FROG} />
-      <circle cx="19" cy="22" r="11" fill={FROG} />
-      <circle cx="45" cy="22" r="11" fill={FROG} />
-      <circle cx="19" cy="21" r="7" fill="#fff" />
-      <circle cx="45" cy="21" r="7" fill="#fff" />
-      <circle cx="20.5" cy="22.5" r="3.6" fill={INK} />
-      <circle cx="46.5" cy="22.5" r="3.6" fill={INK} />
-      <ellipse cx="12" cy="38" rx="4" ry="2.6" fill={CHEEK} />
-      <ellipse cx="52" cy="38" rx="4" ry="2.6" fill={CHEEK} />
-      <path d="M23 39 Q32 47 41 39" stroke={INK} strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      <g stroke={OCTO} strokeWidth="7" strokeLinecap="round" fill="none">
+        <path d="M18 44 C14 50 12 54 15 59" />
+        <path d="M32 47 C33 52 30 56 32 60" />
+        <path d="M46 44 C50 50 52 54 49 59" />
+      </g>
+      <path d="M8 34 C8 15 20 5 32 5 C44 5 56 15 56 34 C56 44 46 49 32 49 C18 49 8 44 8 34 Z" fill={OCTO} />
+      <circle cx="24" cy="29" r="6.5" fill="#fff" />
+      <circle cx="40" cy="29" r="6.5" fill="#fff" />
+      <circle cx="25.5" cy="30.5" r="3.4" fill={INK} />
+      <circle cx="41.5" cy="30.5" r="3.4" fill={INK} />
+      <ellipse cx="15" cy="38" rx="4" ry="2.6" fill={CHEEK} />
+      <ellipse cx="49" cy="38" rx="4" ry="2.6" fill={CHEEK} />
+      <path d="M27 38 Q32 43 37 38" stroke={INK} strokeWidth="2.6" fill="none" strokeLinecap="round" />
     </svg>
   );
 }
