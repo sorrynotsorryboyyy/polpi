@@ -90,7 +90,7 @@ L'avatar et la bannière du bot sont dans `bot/assets/`. `npm run brand` (dans `
 
 ### Mettre le bot en ligne 24 h/24 (Railway)
 
-Dans le même projet Railway que la base Postgres : *New* → *GitHub Repo* → ce dépôt, puis dans *Settings* du service : **Root Directory : `/bot`**. `bot/railway.json` fixe le reste (démarrage `npm start`, redémarrage automatique en cas de plantage, redéploiement seulement quand `bot/` change).
+Projet Railway `graceful-expression` : une base **Postgres** et un service **polpi** relié à ce dépôt. Réglages du service : **Root Directory `/bot`**, démarrage `npm start`, redémarrage automatique en cas de plantage, redéploiement seulement quand `bot/` change (*Watch Paths* `/bot/**`). Chaque push sur `main` qui touche `bot/` redéploie le bot.
 
 Variables du service : `DISCORD_TOKEN`, `OWNER_ID`, `ADMIN_GUILD_ID`, `DATABASE_URL` = `${{Postgres.DATABASE_URL}}` (référence interne à la base), `SITE_URL` = l'URL publique du site.
 
