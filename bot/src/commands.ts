@@ -13,6 +13,7 @@ import { FREQUENCIES, THEMES, frequencyLabel, themeLabel } from "./themes.ts";
 import { LANGS, asLang, count, texts, type Lang } from "./i18n.ts";
 import { PUBLIC_URL, card } from "./ui.ts";
 import { requestMessage } from "./requests.ts";
+import { isImageUrl } from "./image.ts";
 import {
   campaignStats,
   configureGuild,
@@ -222,6 +223,9 @@ async function campaign(i: ChatInputCommandInteraction<"cached">) {
     const image = i.options.getString("image")?.trim() || null;
     if (!URL_RE.test(url)) return oops(i, "Lien invalide", "Le lien doit commencer par `https://` (ou `http://`).");
     if (image && !URL_RE.test(image)) return oops(i, "Image invalide", "Le lien de l'image doit commencer par `https://`.");
+    if (image && !(await isImageUrl(image))) {
+      return oops(i, "Ce lien n'est pas une image", "Il mène à une page web, pas au fichier de l'image. Fais un clic droit sur l'image → **Copier l'adresse de l'image**, puis recommence.");
+    }
     const created = await createCampaign({
       title: i.options.getString("titre", true).trim(),
       description: i.options.getString("description", true).trim().replace(/\\n/g, "\n"),

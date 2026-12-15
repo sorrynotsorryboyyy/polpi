@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { FREE_SLOTS, freeSlotsLeft } from "@/lib/campaigns";
 import { fr } from "@/dictionaries/fr";
 import { hasLocale } from "@/lib/i18n";
+import { isImageUrl } from "@/lib/image";
 
 const KINDS = fr.advertisers.kindOptions.map((o) => o.value);
 const THEMES = fr.waitlist.themeOptions.map((o) => o.value);
@@ -62,6 +63,8 @@ export async function POST(request: Request) {
     body.consent === true;
 
   if (!valid) return NextResponse.json({ error: "invalid" }, { status: 400 });
+  // Discord can only show a link to the image file itself, not to a web page.
+  if (image && !(await isImageUrl(image))) return NextResponse.json({ error: "image" }, { status: 400 });
 
   try {
     const pool = await db();

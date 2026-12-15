@@ -95,6 +95,7 @@ export const fr = {
     linkPlaceholder: "https://…",
     image: "Lien d'une image",
     imagePlaceholder: "https://…/image.png",
+    imageHint: "Le lien de l'image elle-même, pas d'une page : clic droit sur l'image → « Copier l'adresse de l'image ».",
     theme: "Serveurs ciblés",
     themeAll: "Tous les thèmes",
     consent: "J'accepte que Polpi vérifie et diffuse ma campagne, et me contacte par email à son sujet.",
@@ -102,6 +103,7 @@ export const fr = {
     success: "Campagne reçue ! On la vérifie et tu reçois un email dès qu'elle est diffusée. 🐙",
     errors: {
       exists: "Tu as déjà envoyé une campagne gratuite avec cet email.",
+      image: "Le lien de l'image ne mène pas à une image. Fais un clic droit sur l'image → « Copier l'adresse de l'image », ou laisse le champ vide.",
     },
   },
   waitlist: {

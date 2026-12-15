@@ -6,7 +6,7 @@ import type { Locale } from "@/lib/i18n";
 import { Mascot } from "./Mascot";
 import { field } from "./WaitlistForm";
 
-type Status = "idle" | "submitting" | "success" | "invalid" | "exists" | "error";
+type Status = "idle" | "submitting" | "success" | "invalid" | "exists" | "image" | "error";
 type Slots = { left: number; total: number };
 
 /** Free campaign form: the advertiser writes their ad, the Polpi team reviews it before it goes live. */
@@ -45,7 +45,13 @@ export function AdvertiserForm({ dict, lang }: { dict: Dictionary; lang: Locale 
           lang,
         }),
       });
-      setStatus(res.ok ? "success" : res.status === 409 ? "exists" : res.status === 400 ? "invalid" : "error");
+      if (res.ok) return setStatus("success");
+      if (res.status === 409) return setStatus("exists");
+      if (res.status === 400) {
+        const { error } = await res.json().catch(() => ({ error: "invalid" }));
+        return setStatus(error === "image" ? "image" : "invalid");
+      }
+      setStatus("error");
     } catch {
       setStatus("error");
     }
@@ -61,7 +67,7 @@ export function AdvertiserForm({ dict, lang }: { dict: Dictionary; lang: Locale 
   }
 
   const optional = <span className="font-normal text-muted"> ({shared.optional})</span>;
-  const errors = { invalid: shared.errors.invalid, exists: t.errors.exists, error: shared.errors.generic } as const;
+  const errors = { invalid: shared.errors.invalid, exists: t.errors.exists, image: t.errors.image, error: shared.errors.generic } as const;
 
   return (
     <form onSubmit={onSubmit} className="card grid gap-5 rounded-3xl border-2 border-border bg-surface p-6 sm:grid-cols-2 sm:p-8">
@@ -119,6 +125,7 @@ export function AdvertiserForm({ dict, lang }: { dict: Dictionary; lang: Locale 
         {t.image}
         {optional}
         <input name="image" type="url" maxLength={500} placeholder={t.imagePlaceholder} className={field} />
+        <span className="mt-1 block text-xs font-normal text-muted">{t.imageHint}</span>
       </label>
 
       {/* Honeypot, hidden from humans */}
@@ -142,7 +149,7 @@ export function AdvertiserForm({ dict, lang }: { dict: Dictionary; lang: Locale 
         >
           {status === "submitting" ? shared.submitting : t.submit}
         </button>
-        {(status === "invalid" || status === "exists" || status === "error") && (
+        {(status === "invalid" || status === "exists" || status === "image" || status === "error") && (
           <p role="alert" className="mt-3 text-center text-sm text-danger">{errors[status]}</p>
         )}
       </div>

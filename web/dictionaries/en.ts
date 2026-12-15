@@ -97,6 +97,7 @@ export const en: Dictionary = {
     linkPlaceholder: "https://…",
     image: "Image link",
     imagePlaceholder: "https://…/image.png",
+    imageHint: "The link to the image itself, not to a page: right-click the image → \"Copy image address\".",
     theme: "Target servers",
     themeAll: "All niches",
     consent: "I agree that Polpi reviews and shows my campaign, and contacts me by email about it.",
@@ -104,6 +105,7 @@ export const en: Dictionary = {
     success: "Campaign received! We'll review it and email you as soon as it's live. 🐙",
     errors: {
       exists: "You've already sent a free campaign with this email.",
+      image: "The image link doesn't lead to an image. Right-click the image → \"Copy image address\", or leave the field empty.",
     },
   },
   waitlist: {
