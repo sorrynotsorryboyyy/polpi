@@ -70,10 +70,16 @@ Pour les admins de chaque serveur (permission *Gérer le serveur*) :
 - `/publier` : publie une campagne tout de suite (pratique pour tester).
 - `/stats` : affichages et clics des campagnes sur ce serveur.
 - `/pause` : met en pause ; `/pause reprendre:Vrai` relance.
+- `/aide` : présentation du bot (aussi envoyée dans le salon système quand le bot rejoint un serveur).
 
 Pour toi seulement (visibles sur `ADMIN_GUILD_ID`, et refusées à tout autre compte que `OWNER_ID`) :
 - `/campagne creer titre description lien [image] [auteur] [bouton] [theme]` : crée une campagne. Sans thème, elle peut s'afficher partout. Écris `\n` dans la description pour aller à la ligne.
+- `/campagne apercu id` : voir l'annonce telle qu'elle sera affichée, visible par toi seul.
 - `/campagne liste`, `/campagne stop id`, `/campagne activer id`, `/campagne stats [id]`.
+
+### Identité visuelle
+
+L'avatar et la bannière du bot sont dans `bot/assets/`. `npm run brand` (dans `bot/`) les applique au compte du bot. L'icône des messages est servie par le site (`web/public/brand/polpi-icon.png`).
 
 ### Comment une campagne est diffusée et mesurée
 
@@ -82,9 +88,13 @@ Pour toi seulement (visibles sur `ADMIN_GUILD_ID`, et refusées à tout autre co
 - Les visiteurs uniques sont comptés grâce à une empreinte non réversible, jamais l'adresse IP en clair. Les robots d'aperçu de liens (dont celui de Discord) ne sont pas comptés.
 - **Affichages** = nombre de publications (avec le nombre de membres du serveur au moment de la publication).
 
-### Mettre le bot en ligne 24 h/24 (plus tard)
+### Mettre le bot en ligne 24 h/24 (Railway)
 
-Sur Railway : *New Service* → ce dépôt → **Root Directory : `bot`**, commande de démarrage `npm start`, et les mêmes variables que dans `.env` (avec `SITE_URL` = l'URL publique du site).
+Dans le même projet Railway que la base Postgres : *New* → *GitHub Repo* → ce dépôt, puis dans *Settings* du service : **Root Directory : `/bot`**. `bot/railway.json` fixe le reste (démarrage `npm start`, redémarrage automatique en cas de plantage, redéploiement seulement quand `bot/` change).
+
+Variables du service : `DISCORD_TOKEN`, `OWNER_ID`, `ADMIN_GUILD_ID`, `DATABASE_URL` = `${{Postgres.DATABASE_URL}}` (référence interne à la base), `SITE_URL` = l'URL publique du site.
+
+N'oublie pas d'arrêter le bot lancé sur ton ordinateur : deux bots avec le même jeton publieraient en double.
 
 ## Prochaines étapes
 

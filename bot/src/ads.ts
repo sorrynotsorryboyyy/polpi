@@ -8,10 +8,10 @@ import {
   type Client,
   type GuildTextBasedChannel,
 } from "discord.js";
+import { COLORS, ICON_URL, PUBLIC_URL } from "./ui.ts";
 import { dueGuilds, nextCampaignFor, recordPost, touchGuild, trackingCode, type Campaign, type Guild } from "./store.ts";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
-const VIOLET = 0x8b5cf6;
 
 /** Permissions the bot needs in the ad channel. */
 export const NEEDED = [
@@ -22,26 +22,30 @@ export const NEEDED = [
 
 const t = (fr: boolean) =>
   fr
-    ? { sponsored: "Sponsorisé · diffusé par Polpi", button: "Découvrir" }
-    : { sponsored: "Sponsored · delivered by Polpi", button: "Learn more" };
+    ? { sponsored: "Sponsorisé · diffusé par Polpi", button: "Découvrir", about: "Diffuser ma pub" }
+    : { sponsored: "Sponsored · delivered by Polpi", button: "Learn more", about: "Advertise here" };
 
-/** The sponsored message: an embed clearly marked as an ad, and a link button to the tracking URL. */
-function adMessage(campaign: Campaign, link: string, french: boolean) {
+/**
+ * The sponsored message: an embed clearly marked as an ad, a link button to the tracking URL,
+ * and a discreet button to Polpi's site (how other advertisers and servers discover Polpi).
+ */
+export function adMessage(campaign: Campaign, link: string, french: boolean) {
   const text = t(french);
   const embed = new EmbedBuilder()
-    .setColor(VIOLET)
+    .setColor(COLORS.brand)
     .setTitle(campaign.title)
     .setURL(link)
     .setDescription(campaign.description)
-    .setFooter({ text: text.sponsored });
-  if (campaign.author) embed.setAuthor({ name: campaign.author });
+    .setFooter({ text: text.sponsored, iconURL: ICON_URL })
+    .setTimestamp();
+  if (campaign.author) embed.setAuthor({ name: campaign.author, url: link });
   if (campaign.image_url) embed.setImage(campaign.image_url);
 
-  const button = new ButtonBuilder()
-    .setStyle(ButtonStyle.Link)
-    .setLabel(campaign.button_label || text.button)
-    .setURL(link);
-  return { embeds: [embed], components: [new ActionRowBuilder<ButtonBuilder>().addComponents(button)] };
+  const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(campaign.button_label || text.button).setEmoji("👉").setURL(link),
+    new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(text.about).setEmoji("🐙").setURL(`${PUBLIC_URL}/${french ? "fr" : "en"}#advertisers`),
+  );
+  return { embeds: [embed], components: [row] };
 }
 
 export type PostResult =

@@ -1,6 +1,6 @@
-import { Client, Events, GatewayIntentBits, MessageFlags, REST, Routes } from "discord.js";
+import { ActivityType, Client, Events, GatewayIntentBits, MessageFlags, PermissionFlagsBits, REST, Routes, type Guild } from "discord.js";
 import { ensureSchema } from "./db.ts";
-import { adminCommands, handleCommand, publicCommands } from "./commands.ts";
+import { adminCommands, handleCommand, helpCard, publicCommands } from "./commands.ts";
 import { startScheduler } from "./ads.ts";
 import { markGuildLeft, upsertGuild } from "./store.ts";
 
@@ -11,7 +11,18 @@ const TOKEN = process.env.DISCORD_TOKEN!;
 const ADMIN_GUILD_ID = process.env.ADMIN_GUILD_ID;
 
 // Only the Guilds intent: no access to members or message content.
-const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds],
+  presence: { activities: [{ type: ActivityType.Custom, name: "🐙 /aide pour commencer" }] },
+});
+
+/** Says hello in the server's system channel (if allowed) right after being added. */
+async function welcome(guild: Guild) {
+  const channel = guild.systemChannel;
+  const me = guild.members.me;
+  if (!channel || !me || !channel.permissionsFor(me).has([PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])) return;
+  await channel.send({ embeds: [helpCard()] });
+}
 
 /** The /campagne commands live only on the owner's server; Discord refuses them until the bot is in it. */
 async function registerAdminCommands(appId: string) {
@@ -47,6 +58,7 @@ client.on(Events.GuildCreate, (guild) => {
   console.log(`Added to server: ${guild.name}`);
   upsertGuild(guild.id, guild.name, guild.memberCount).catch(console.error);
   if (guild.id === ADMIN_GUILD_ID) void registerAdminCommands(guild.client.application.id);
+  welcome(guild).catch((err) => console.warn("welcome message failed", err));
 });
 client.on(Events.GuildDelete, (guild) => markGuildLeft(guild.id).catch(console.error));
 

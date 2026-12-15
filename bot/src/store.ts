@@ -95,6 +95,11 @@ export async function listCampaigns() {
   return rows;
 }
 
+export async function getCampaign(id: number) {
+  const { rows } = await pool.query<Campaign>(`SELECT * FROM campaigns WHERE id = $1`, [id]);
+  return rows[0] ?? null;
+}
+
 export async function setCampaignActive(id: number, active: boolean) {
   const { rowCount } = await pool.query(`UPDATE campaigns SET active = $2 WHERE id = $1`, [id, active]);
   return (rowCount ?? 0) > 0;
