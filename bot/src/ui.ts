@@ -23,4 +23,3 @@ export function card(title: string, description?: string, tone: Tone = "brand") 
   return embed;
 }
 
-export const plural = (n: number, word: string, many = `${word}s`) => `${n.toLocaleString("fr-FR")} ${n > 1 ? many : word}`;

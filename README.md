@@ -70,6 +70,7 @@ Pour les admins de chaque serveur (permission *Gérer le serveur*) :
 - `/publier` : publie une campagne tout de suite (pratique pour tester).
 - `/stats` : affichages et clics des campagnes sur ce serveur.
 - `/pause` : met en pause ; `/pause reprendre:Vrai` relance.
+- `/langue` : langue du bot sur le serveur (français par défaut, ou anglais) : annonces, boutons, aide et réponses.
 - `/aide` : présentation du bot (aussi envoyée dans le salon système quand le bot rejoint un serveur).
 
 Pour toi seulement (visibles sur `ADMIN_GUILD_ID`, et refusées à tout autre compte que `OWNER_ID`) :

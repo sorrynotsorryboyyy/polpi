@@ -1,6 +1,7 @@
 import { ActivityType, Client, Events, GatewayIntentBits, MessageFlags, PermissionFlagsBits, REST, Routes, type Guild } from "discord.js";
 import { ensureSchema } from "./db.ts";
 import { adminCommands, handleCommand, helpCard, publicCommands } from "./commands.ts";
+import { texts } from "./i18n.ts";
 import { startScheduler } from "./ads.ts";
 import { markGuildLeft, upsertGuild } from "./store.ts";
 
@@ -21,7 +22,7 @@ async function welcome(guild: Guild) {
   const channel = guild.systemChannel;
   const me = guild.members.me;
   if (!channel || !me || !channel.permissionsFor(me).has([PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])) return;
-  await channel.send({ embeds: [helpCard()] });
+  await channel.send({ embeds: [helpCard("fr")] });
 }
 
 /** The /campagne commands live only on the owner's server; Discord refuses them until the bot is in it. */
@@ -68,7 +69,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     await handleCommand(interaction);
   } catch (err) {
     console.error(`/${interaction.commandName} failed`, err);
-    const content = "Oups, une erreur est survenue. Réessaie dans un instant.";
+    const content = texts.fr.error;
     if (interaction.deferred || interaction.replied) await interaction.editReply(content).catch(() => {});
     else await interaction.reply({ content, flags: MessageFlags.Ephemeral }).catch(() => {});
   }

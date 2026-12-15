@@ -7,6 +7,7 @@ export type Guild = {
   channel_id: string | null;
   frequency_hours: number;
   theme: string;
+  lang: string;
   active: boolean;
   member_count: number | null;
   last_post_at: Date | null;
@@ -53,6 +54,10 @@ export async function setGuildActive(guildId: string, active: boolean) {
     [guildId, active]
   );
   return (rowCount ?? 0) > 0;
+}
+
+export async function setGuildLang(guildId: string, lang: string) {
+  await pool.query(`UPDATE guilds SET lang = $2 WHERE guild_id = $1`, [guildId, lang]);
 }
 
 export async function getGuild(guildId: string) {

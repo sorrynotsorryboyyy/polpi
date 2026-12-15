@@ -64,6 +64,7 @@ export async function ensureSchema() {
       visitor    TEXT NOT NULL,
       clicked_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    ALTER TABLE guilds ADD COLUMN IF NOT EXISTS lang TEXT NOT NULL DEFAULT 'fr';
     CREATE INDEX IF NOT EXISTS posts_guild_idx ON posts (guild_id, campaign_id);
     CREATE INDEX IF NOT EXISTS clicks_code_idx ON clicks (code);
   `);

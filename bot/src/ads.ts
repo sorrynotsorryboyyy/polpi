@@ -9,6 +9,7 @@ import {
   type GuildTextBasedChannel,
 } from "discord.js";
 import { COLORS, ICON_URL, PUBLIC_URL } from "./ui.ts";
+import { asLang, texts, type Lang } from "./i18n.ts";
 import { dueGuilds, nextCampaignFor, recordPost, touchGuild, trackingCode, type Campaign, type Guild } from "./store.ts";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
@@ -20,17 +21,12 @@ export const NEEDED = [
   PermissionFlagsBits.EmbedLinks,
 ] as const;
 
-const t = (fr: boolean) =>
-  fr
-    ? { sponsored: "Sponsorisé · diffusé par Polpi", button: "Découvrir", about: "Diffuser ma pub" }
-    : { sponsored: "Sponsored · delivered by Polpi", button: "Learn more", about: "Advertise here" };
-
 /**
  * The sponsored message: an embed clearly marked as an ad, a link button to the tracking URL,
  * and a discreet button to Polpi's site (how other advertisers and servers discover Polpi).
  */
-export function adMessage(campaign: Campaign, link: string, french: boolean) {
-  const text = t(french);
+export function adMessage(campaign: Campaign, link: string, lang: Lang) {
+  const text = texts[lang].ad;
   const embed = new EmbedBuilder()
     .setColor(COLORS.brand)
     .setTitle(campaign.title)
@@ -43,7 +39,7 @@ export function adMessage(campaign: Campaign, link: string, french: boolean) {
 
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(campaign.button_label || text.button).setEmoji("👉").setURL(link),
-    new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(text.about).setEmoji("🐙").setURL(`${PUBLIC_URL}/${french ? "fr" : "en"}#advertisers`),
+    new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(text.about).setEmoji("🐙").setURL(`${PUBLIC_URL}/${lang}#advertisers`),
   );
   return { embeds: [embed], components: [row] };
 }
@@ -67,8 +63,7 @@ export async function postNextAd(client: Client, guild: Guild): Promise<PostResu
 
   const code = await trackingCode(campaign.id, guild.guild_id);
   const url = `${SITE_URL}/c/${code}`;
-  const french = textChannel.guild.preferredLocale.startsWith("fr");
-  const message = await textChannel.send(adMessage(campaign, url, french));
+  const message = await textChannel.send(adMessage(campaign, url, asLang(guild.lang)));
 
   await recordPost(campaign.id, guild.guild_id, textChannel.id, message.id, textChannel.guild.memberCount ?? null);
   await touchGuild(guild.guild_id);

@@ -10,7 +10,8 @@ import {
 } from "discord.js";
 import { NEEDED, adMessage, postNextAd } from "./ads.ts";
 import { FREQUENCIES, THEMES, frequencyLabel, themeLabel } from "./themes.ts";
-import { PUBLIC_URL, card, plural } from "./ui.ts";
+import { LANGS, asLang, count, texts, type Lang } from "./i18n.ts";
+import { PUBLIC_URL, card } from "./ui.ts";
 import {
   campaignStats,
   configureGuild,
@@ -20,13 +21,17 @@ import {
   listCampaigns,
   setCampaignActive,
   setGuildActive,
+  setGuildLang,
   upsertGuild,
   type CampaignStats,
 } from "./store.ts";
 
 const OWNER_ID = process.env.OWNER_ID ?? "";
 const URL_RE = /^https?:\/\/\S+\.\S+$/i;
-const themeChoices = THEMES.map((t) => ({ name: t.label, value: t.value }));
+
+// Discord shows these English descriptions to members whose Discord is in English.
+const en = (text: string) => ({ "en-US": text, "en-GB": text });
+const themeChoices = THEMES.map((t) => ({ name: t.fr, value: t.value, name_localizations: en(t.en) }));
 
 // ---- Definitions ----
 
@@ -35,35 +40,52 @@ export const publicCommands = [
   new SlashCommandBuilder()
     .setName("setup")
     .setDescription("Choisir où et à quelle fréquence Polpi affiche les campagnes")
+    .setDescriptionLocalizations(en("Choose where and how often Polpi shows campaigns"))
     .setContexts(InteractionContextType.Guild)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addChannelOption((o) =>
-      o.setName("salon").setDescription("Salon où publier les campagnes").setRequired(true)
-        .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement))
+      o.setName("salon").setDescription("Salon où publier les campagnes").setDescriptionLocalizations(en("Channel where campaigns are posted"))
+        .setRequired(true).addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement))
     .addIntegerOption((o) =>
-      o.setName("frequence").setDescription("À quelle fréquence publier").setRequired(true)
-        .addChoices(...FREQUENCIES.map((f) => ({ name: f.label, value: f.hours }))))
+      o.setName("frequence").setDescription("À quelle fréquence publier").setDescriptionLocalizations(en("How often to post"))
+        .setRequired(true)
+        .addChoices(...FREQUENCIES.map((f) => ({ name: f.fr, value: f.hours, name_localizations: en(f.en) }))))
     .addStringOption((o) =>
-      o.setName("theme").setDescription("Le thème de ton serveur").setRequired(true).addChoices(...themeChoices)),
+      o.setName("theme").setDescription("Le thème de ton serveur").setDescriptionLocalizations(en("Your server's niche"))
+        .setRequired(true).addChoices(...themeChoices)),
   new SlashCommandBuilder()
     .setName("publier")
     .setDescription("Publier une campagne maintenant dans le salon configuré")
+    .setDescriptionLocalizations(en("Post a campaign now in the configured channel"))
     .setContexts(InteractionContextType.Guild)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder()
     .setName("stats")
     .setDescription("Affichages et clics des campagnes sur ce serveur")
+    .setDescriptionLocalizations(en("Campaign impressions and clicks on this server"))
     .setContexts(InteractionContextType.Guild)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder()
     .setName("pause")
     .setDescription("Mettre en pause ou reprendre l'affichage des campagnes")
+    .setDescriptionLocalizations(en("Pause or resume campaigns"))
     .setContexts(InteractionContextType.Guild)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addBooleanOption((o) => o.setName("reprendre").setDescription("Vrai pour reprendre après une pause")),
+    .addBooleanOption((o) =>
+      o.setName("reprendre").setDescription("Vrai pour reprendre après une pause").setDescriptionLocalizations(en("True to resume after a pause"))),
+  new SlashCommandBuilder()
+    .setName("langue")
+    .setDescription("Choisir la langue de Polpi sur ce serveur")
+    .setDescriptionLocalizations(en("Choose Polpi's language on this server"))
+    .setContexts(InteractionContextType.Guild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addStringOption((o) =>
+      o.setName("langue").setDescription("Langue des annonces et des messages").setDescriptionLocalizations(en("Language of ads and messages"))
+        .setRequired(true).addChoices(...LANGS.map((l) => ({ name: l.label, value: l.value })))),
   new SlashCommandBuilder()
     .setName("aide")
     .setDescription("Comment fonctionne Polpi")
+    .setDescriptionLocalizations(en("How Polpi works"))
     .setContexts(InteractionContextType.Guild),
 ];
 
@@ -107,18 +129,19 @@ const ok = (i: ChatInputCommandInteraction, title: string, text?: string) => sen
 const oops = (i: ChatInputCommandInteraction, title: string, text?: string) => send(i, card(`⚠️ ${title}`, text, "warning"));
 
 /** Results card: one field per campaign. */
-function statsCard(title: string, rows: CampaignStats[], network: boolean) {
+function statsCard(lang: Lang, title: string, rows: CampaignStats[], network: boolean) {
+  const t = texts[lang].stats;
   const embed = card(title);
-  if (rows.length === 0) return embed.setDescription("Aucune campagne affichée pour l'instant.");
-  const totals = rows.reduce((t, r) => ({ posts: t.posts + r.posts, clicks: t.clicks + r.clicks }), { posts: 0, clicks: 0 });
-  embed.setDescription(`**${plural(totals.posts, "affichage")}** · **${plural(totals.clicks, "clic")}** au total`);
+  if (rows.length === 0) return embed.setDescription(t.none);
+  const totals = rows.reduce((s, r) => ({ posts: s.posts + r.posts, clicks: s.clicks + r.clicks }), { posts: 0, clicks: 0 });
+  embed.setDescription(t.total(count(lang, totals.posts, t.display), count(lang, totals.clicks, t.click)));
   for (const r of rows.slice(0, 10)) {
     embed.addFields({
       name: r.title.slice(0, 250),
       value:
-        `📣 ${plural(r.posts, "affichage")}` +
-        (network ? ` sur ${plural(r.servers, "serveur")}` : "") +
-        `\n👆 ${plural(r.clicks, "clic")} · ${plural(r.visitors, "visiteur unique", "visiteurs uniques")}`,
+        `📣 ${count(lang, r.posts, t.display)}` +
+        (network ? ` ${t.on} ${count(lang, r.servers, t.server)}` : "") +
+        `\n👆 ${count(lang, r.clicks, t.click)} · ${count(lang, r.visitors, t.visitor)}`,
       inline: true,
     });
   }
@@ -126,63 +149,65 @@ function statsCard(title: string, rows: CampaignStats[], network: boolean) {
 }
 
 /** Shown on /aide and when the bot joins a server. */
-export function helpCard() {
-  return card(
-    "Salut, moi c'est Polpi 🐙",
-    "Je diffuse des campagnes (vidéos, produits, serveurs…) du thème de ton serveur, " +
-      "et ton serveur touche une part des gains et des points pour se faire connaître.",
-  ).addFields(
-    { name: "1. Configure-moi", value: "`/setup` : le salon, la fréquence et le thème de ton serveur." },
-    { name: "2. Teste", value: "`/publier` : j'affiche une campagne tout de suite." },
-    { name: "3. Suis tes résultats", value: "`/stats` : affichages et clics sur ton serveur. `/pause` pour m'arrêter." },
-    { name: "Sans spam", value: "Un seul message à la fréquence que tu choisis, toujours marqué « Sponsorisé ». Je ne récompense jamais les membres." },
-  ).setURL(`${PUBLIC_URL}/fr`);
+export function helpCard(lang: Lang) {
+  const t = texts[lang].help;
+  return card(t.title, t.intro)
+    .addFields(t.fields.map(([name, value]) => ({ name, value })))
+    .setURL(`${PUBLIC_URL}/${lang}`);
+}
+
+/** The language chosen for this server (French until /langue says otherwise). */
+async function langOf(guildId: string) {
+  return asLang((await getGuild(guildId))?.lang);
 }
 
 // ---- Handlers ----
 
-async function setup(i: ChatInputCommandInteraction<"cached">) {
+async function setup(i: ChatInputCommandInteraction<"cached">, lang: Lang) {
+  const t = texts[lang];
   const channel = i.options.getChannel("salon", true) as GuildTextBasedChannel;
   const hours = i.options.getInteger("frequence", true);
   const theme = i.options.getString("theme", true);
   const me = i.guild.members.me;
   if (!me || !channel.permissionsFor(me).has([...NEEDED])) {
-    return oops(i, "Il me manque des droits", `Dans ${channel}, il me faut **Voir le salon**, **Envoyer des messages** et **Intégrer des liens**.`);
+    return oops(i, t.missingRights.title, t.missingRights.text(`${channel}`));
   }
   await upsertGuild(i.guildId, i.guild.name, i.guild.memberCount);
   await configureGuild(i.guildId, channel.id, hours, theme);
-  return send(i, card("✅ C'est réglé !", undefined, "success").addFields(
-    { name: "Salon", value: `${channel}`, inline: true },
-    { name: "Fréquence", value: frequencyLabel(hours), inline: true },
-    { name: "Thème", value: themeLabel(theme), inline: true },
-    { name: "Et maintenant ?", value: "`/publier` pour afficher une campagne tout de suite, `/pause` pour arrêter." },
+  return send(i, card(`✅ ${t.setupDone.title}`, undefined, "success").addFields(
+    { name: t.setupDone.channel, value: `${channel}`, inline: true },
+    { name: t.setupDone.frequency, value: frequencyLabel(hours, lang), inline: true },
+    { name: t.setupDone.theme, value: themeLabel(theme, lang), inline: true },
+    { name: t.setupDone.next, value: t.setupDone.nextText },
   ));
 }
 
-async function publish(i: ChatInputCommandInteraction<"cached">) {
+async function publish(i: ChatInputCommandInteraction<"cached">, lang: Lang) {
+  const t = texts[lang];
   const guild = await getGuild(i.guildId);
-  if (!guild?.channel_id) return oops(i, "Pas encore configuré", "Lance d'abord `/setup`.");
+  if (!guild?.channel_id) return oops(i, t.notSetUp.title, t.notSetUp.text);
   await i.deferReply({ flags: MessageFlags.Ephemeral });
   const result = await postNextAd(i.client, guild);
-  const errors = {
-    "no-campaign": "Aucune campagne disponible pour ton thème en ce moment.",
-    "no-channel": "Le salon configuré n'existe plus : relance `/setup`.",
-    "no-permission": "Je n'ai plus les droits pour publier dans le salon configuré (Voir le salon, Envoyer des messages, Intégrer des liens).",
-  };
   return i.editReply({
     embeds: [result.ok
-      ? card("✅ Campagne publiée", `**${result.campaign.title}** dans <#${guild.channel_id}>.`, "success")
-      : card("⚠️ Rien n'a été publié", errors[result.reason], "warning")],
+      ? card(`✅ ${t.published.title}`, t.published.text(result.campaign.title, `<#${guild.channel_id}>`), "success")
+      : card(`⚠️ ${t.notPublished.title}`, t.notPublished[result.reason], "warning")],
   });
 }
 
-async function pause(i: ChatInputCommandInteraction<"cached">) {
+async function pause(i: ChatInputCommandInteraction<"cached">, lang: Lang) {
+  const t = texts[lang];
   const resume = i.options.getBoolean("reprendre") ?? false;
   const done = await setGuildActive(i.guildId, resume);
-  if (!done) return oops(i, "Pas encore configuré", "Lance d'abord `/setup`.");
-  return resume
-    ? ok(i, "C'est reparti", "Les campagnes vont reprendre à la fréquence choisie.")
-    : send(i, card("⏸️ Polpi est en pause", "Reprends avec `/pause reprendre:Vrai`."));
+  if (!done) return oops(i, t.notSetUp.title, t.notSetUp.text);
+  return resume ? ok(i, t.resumed.title, t.resumed.text) : send(i, card(`⏸️ ${t.paused.title}`, t.paused.text));
+}
+
+async function language(i: ChatInputCommandInteraction<"cached">) {
+  const lang = asLang(i.options.getString("langue", true));
+  await upsertGuild(i.guildId, i.guild.name, i.guild.memberCount);
+  await setGuildLang(i.guildId, lang);
+  return ok(i, texts[lang].language.title, texts[lang].language.text);
 }
 
 async function campaign(i: ChatInputCommandInteraction<"cached">) {
@@ -204,10 +229,9 @@ async function campaign(i: ChatInputCommandInteraction<"cached">) {
       theme: i.options.getString("theme"),
     });
     // Show the result right away, as members will see it (with the real link instead of a tracking one).
-    const preview = adMessage(created, created.url, true);
     return i.reply({
       content: `✅ Campagne **#${created.id}** créée (${themeLabel(created.theme)}). Voici l'aperçu, teste-la avec \`/publier\` :`,
-      ...preview,
+      ...adMessage(created, created.url, "fr"),
       flags: MessageFlags.Ephemeral,
     });
   }
@@ -216,14 +240,15 @@ async function campaign(i: ChatInputCommandInteraction<"cached">) {
     const id = i.options.getInteger("id", true);
     const found = await getCampaign(id);
     if (!found) return oops(i, `Pas de campagne #${id}`);
-    return i.reply({ content: `Aperçu de la campagne **#${id}** :`, ...adMessage(found, found.url, true), flags: MessageFlags.Ephemeral });
+    return i.reply({ content: `Aperçu de la campagne **#${id}** :`, ...adMessage(found, found.url, "fr"), flags: MessageFlags.Ephemeral });
   }
 
   if (sub === "liste") {
     const rows = await listCampaigns();
     if (rows.length === 0) return send(i, card("Aucune campagne", "Crée la première avec `/campagne creer`."));
+    const t = texts.fr.stats;
     return send(i, card("📋 Campagnes").setDescription(rows
-      .map((c) => `${c.active ? "🟢" : "⚪"} **#${c.id} ${c.title}** · ${themeLabel(c.theme)}\n└ ${plural(c.posts, "affichage")}, ${plural(c.clicks, "clic")}`)
+      .map((c) => `${c.active ? "🟢" : "⚪"} **#${c.id} ${c.title}** · ${themeLabel(c.theme)}\n└ ${count("fr", c.posts, t.display)}, ${count("fr", c.clicks, t.click)}`)
       .join("\n")
       .slice(0, 4000)));
   }
@@ -237,19 +262,22 @@ async function campaign(i: ChatInputCommandInteraction<"cached">) {
 
   if (sub === "stats") {
     const rows = await campaignStats({ campaignId: i.options.getInteger("id") });
-    return send(i, statsCard("📊 Résultats sur le réseau", rows, true));
+    return send(i, statsCard("fr", `📊 ${texts.fr.stats.networkTitle}`, rows, true));
   }
 }
 
 /** Routes a slash command to its handler. */
 export async function handleCommand(i: ChatInputCommandInteraction) {
-  if (!i.inCachedGuild()) return i.reply({ content: "Utilise Polpi depuis un serveur.", flags: MessageFlags.Ephemeral });
+  if (!i.inCachedGuild()) return i.reply({ content: texts.fr.guildOnly, flags: MessageFlags.Ephemeral });
+  if (i.commandName === "campagne") return campaign(i);
+  if (i.commandName === "langue") return language(i);
+
+  const lang = await langOf(i.guildId);
   switch (i.commandName) {
-    case "setup": return setup(i);
-    case "publier": return publish(i);
-    case "stats": return send(i, statsCard(`📊 Résultats sur ${i.guild.name}`, await campaignStats({ guildId: i.guildId }), false));
-    case "pause": return pause(i);
-    case "aide": return send(i, helpCard());
-    case "campagne": return campaign(i);
+    case "setup": return setup(i, lang);
+    case "publier": return publish(i, lang);
+    case "stats": return send(i, statsCard(lang, `📊 ${texts[lang].stats.title(i.guild.name)}`, await campaignStats({ guildId: i.guildId }), false));
+    case "pause": return pause(i, lang);
+    case "aide": return send(i, helpCard(lang));
   }
 }
