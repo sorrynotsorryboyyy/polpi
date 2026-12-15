@@ -3,6 +3,7 @@ import { ensureSchema } from "./db.ts";
 import { adminCommands, handleCommand, helpCard, publicCommands } from "./commands.ts";
 import { texts } from "./i18n.ts";
 import { startScheduler } from "./ads.ts";
+import { handleRequestButton, startRequestWatcher } from "./requests.ts";
 import { markGuildLeft, upsertGuild } from "./store.ts";
 
 for (const name of ["DISCORD_TOKEN", "DATABASE_URL", "SITE_URL"]) {
@@ -53,6 +54,7 @@ client.once(Events.ClientReady, async (c) => {
 
   for (const guild of c.guilds.cache.values()) await upsertGuild(guild.id, guild.name, guild.memberCount);
   startScheduler(c);
+  startRequestWatcher(c);
 });
 
 client.on(Events.GuildCreate, (guild) => {
@@ -64,6 +66,10 @@ client.on(Events.GuildCreate, (guild) => {
 client.on(Events.GuildDelete, (guild) => markGuildLeft(guild.id).catch(console.error));
 
 client.on(Events.InteractionCreate, async (interaction) => {
+  if (interaction.isButton() && interaction.customId.startsWith("req:")) {
+    await handleRequestButton(interaction).catch((err) => console.error("request button failed", err));
+    return;
+  }
   if (!interaction.isChatInputCommand()) return;
   try {
     await handleCommand(interaction);

@@ -13,12 +13,12 @@ export const en: Dictionary = {
     cta: "Early access",
   },
   hero: {
-    badge: "Coming soon — sign-ups open",
+    badge: "Launch offer: 50 free campaigns",
     title: "Ads that reach",
     titleAccent: "Discord communities.",
     subtitle:
       "YouTubers, brands, creators: run your campaign on Discord servers in your niche. Server admins: add Polpi, earn money from every campaign and points to grow your own server.",
-    primary: "Launch a campaign",
+    primary: "Launch my free campaign",
     secondary: "Add Polpi to my server",
     preview: {
       channel: "#announcements",
@@ -75,11 +75,13 @@ export const en: Dictionary = {
     ],
   },
   advertisers: {
-    title: "Launch your first campaign",
+    title: "Launch your free campaign",
     subtitle:
-      "Tell us what you want to promote. We'll get back to you to launch your campaign as soon as we open, with the first partner servers.",
+      "For our launch, the first 50 campaigns are free: one per advertiser, up to 300 impressions on servers in your niche. Every campaign is reviewed before it goes live.",
+    slots: { left: "spots left out of", full: "All free spots are taken. Send your campaign anyway: we'll get back to you first." },
     name: "Your name or company",
     namePlaceholder: "PixelCraft, My Shop…",
+    namehint: "Shown at the top of the ad.",
     kind: "You are…",
     kindOptions: [
       { value: "youtuber", label: "YouTuber / streamer / creator" },
@@ -87,21 +89,22 @@ export const en: Dictionary = {
       { value: "server", label: "Discord server" },
       { value: "other", label: "Other" },
     ],
-    link: "What you want to promote",
+    adTitle: "Ad title",
+    adTitlePlaceholder: "🎬 New video: I survived 100 days in hardcore",
+    description: "Ad text",
+    descriptionPlaceholder: "What members will discover, in a few sentences.",
+    link: "Link to promote",
     linkPlaceholder: "https://…",
-    budget: "Planned monthly budget",
-    budgetOptions: [
-      { value: "lt50", label: "Under €50" },
-      { value: "50-200", label: "€50 to €200" },
-      { value: "200-1k", label: "€200 to €1,000" },
-      { value: "gt1k", label: "Over €1,000" },
-      { value: "unknown", label: "Not sure yet" },
-    ],
-    message: "A word about your campaign",
-    messagePlaceholder: "Your audience, goals, dates…",
-    consent: "I agree to be contacted by email about my Polpi campaign. I can unsubscribe at any time.",
-    submit: "Get in touch",
-    success: "Thanks! We'll get back to you very soon to set up your campaign. 🐙",
+    image: "Image link",
+    imagePlaceholder: "https://…/image.png",
+    theme: "Target servers",
+    themeAll: "All niches",
+    consent: "I agree that Polpi reviews and shows my campaign, and contacts me by email about it.",
+    submit: "Send my campaign",
+    success: "Campaign received! We'll review it and email you as soon as it's live. 🐙",
+    errors: {
+      exists: "You've already sent a free campaign with this email.",
+    },
   },
   waitlist: {
     title: "Become a partner server",
@@ -154,11 +157,11 @@ export const en: Dictionary = {
     list: [
       {
         q: "How much does a partner server earn?",
-        a: "A share of what advertisers pay for every campaign shown on your server, based on measured impressions and clicks, plus Polpi points. Exact terms will be announced at launch.",
+        a: "During launch, campaigns are free for advertisers: your server earns Polpi points for every impression. Later, it will also get a share of what advertisers pay, based on measured impressions and clicks.",
       },
       {
         q: "How much does a campaign cost?",
-        a: "You set your own budget. Pricing will be announced at launch: leave your details to run one of the first campaigns.",
+        a: "Nothing for now: the first 50 campaigns are free, up to 300 impressions each. Paid campaigns, with the budget of your choice, will come next.",
       },
       {
         q: "Does it follow Discord's rules?",
@@ -202,8 +205,8 @@ export const en: Dictionary = {
     ],
     privacyTitle: "Privacy policy",
     privacyBody: [
-      ["Data collected", "Partner servers: your email, your server's name, invite link and niche, your Discord username if provided, plus the site language. From the invite link, we fetch the server's public information from Discord (ID and member count) to display network statistics. Advertisers: your email, your name or company name, your type of activity, your planned budget and, if provided, the link to promote and your message."],
-      ["Purpose", "To notify you when Polpi launches, to prepare the network (adjusting available niches) and, for advertisers, to get back to you to set up your campaign. Your data is never sold or shared with third parties for marketing purposes."],
+      ["Data collected", "Partner servers: your email, your server's name, invite link and niche, your Discord username if provided, plus the site language. From the invite link, we fetch the server's public information from Discord (ID and member count) to display network statistics. Advertisers: your email, your name or company name, your type of activity and your campaign content (title, text, link, image, target niche)."],
+      ["Purpose", "To notify you when Polpi launches, to prepare the network (adjusting available niches) and, for advertisers, to review your campaign, show it and contact you about it. Your data is never sold or shared with third parties for marketing purposes."],
       ["Legal basis", "Your consent, given by ticking the form checkbox, which you can withdraw at any time."],
       ["Retention", "Until the service launches, then at most 12 months if you don't follow up, or until you ask for deletion."],
       ["Audience measurement", "The site uses Vercel Analytics to count visits anonymously, without cookies and without tracking anyone across sites."],

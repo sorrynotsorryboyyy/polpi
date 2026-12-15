@@ -12,6 +12,7 @@ import { NEEDED, adMessage, postNextAd } from "./ads.ts";
 import { FREQUENCIES, THEMES, frequencyLabel, themeLabel } from "./themes.ts";
 import { LANGS, asLang, count, texts, type Lang } from "./i18n.ts";
 import { PUBLIC_URL, card } from "./ui.ts";
+import { requestMessage } from "./requests.ts";
 import {
   campaignStats,
   configureGuild,
@@ -19,6 +20,7 @@ import {
   getCampaign,
   getGuild,
   listCampaigns,
+  pendingRequests,
   setCampaignActive,
   setGuildActive,
   setGuildLang,
@@ -109,6 +111,7 @@ export const adminCommands = [
       s.setName("apercu").setDescription("Voir une campagne telle qu'elle sera affichée (visible par toi seul)")
         .addIntegerOption((o) => o.setName("id").setDescription("Numéro de la campagne").setRequired(true)))
     .addSubcommand((s) => s.setName("liste").setDescription("Lister les campagnes"))
+    .addSubcommand((s) => s.setName("demandes").setDescription("Revoir les campagnes gratuites en attente de validation"))
     .addSubcommand((s) =>
       s.setName("stop").setDescription("Arrêter une campagne")
         .addIntegerOption((o) => o.setName("id").setDescription("Numéro de la campagne").setRequired(true)))
@@ -248,9 +251,17 @@ async function campaign(i: ChatInputCommandInteraction<"cached">) {
     if (rows.length === 0) return send(i, card("Aucune campagne", "Crée la première avec `/campagne creer`."));
     const t = texts.fr.stats;
     return send(i, card("📋 Campagnes").setDescription(rows
-      .map((c) => `${c.active ? "🟢" : "⚪"} **#${c.id} ${c.title}** · ${themeLabel(c.theme)}\n└ ${count("fr", c.posts, t.display)}, ${count("fr", c.clicks, t.click)}`)
+      .map((c) => `${c.active ? "🟢" : "⚪"} **#${c.id} ${c.title}** · ${themeLabel(c.theme)}\n└ ${count("fr", c.posts, t.display)}${c.max_posts ? ` / ${c.max_posts}` : ""}, ${count("fr", c.clicks, t.click)}`)
       .join("\n")
       .slice(0, 4000)));
+  }
+
+  if (sub === "demandes") {
+    const rows = await pendingRequests();
+    if (rows.length === 0) return send(i, card("Aucune demande en attente", "Les nouvelles demandes du site t'arrivent aussi en message privé."));
+    await i.reply({ content: `📬 **${rows.length}** demande(s) en attente :`, flags: MessageFlags.Ephemeral });
+    for (const r of rows.slice(0, 5)) await i.followUp({ ...requestMessage(r), flags: MessageFlags.Ephemeral });
+    return;
   }
 
   if (sub === "stop" || sub === "activer") {

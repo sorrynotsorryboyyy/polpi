@@ -17,7 +17,7 @@ function getPool() {
   return globalForDb.pool;
 }
 
-/** Returns a pool once the waitlist table exists (created on first use). */
+/** Returns a pool once the site's tables exist (created on first use). campaign_requests is also created by the bot. */
 export async function db() {
   const pool = getPool();
   globalForDb.ready ??= pool
@@ -48,6 +48,23 @@ export async function db() {
         lang        TEXT NOT NULL,
         created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
         updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE TABLE IF NOT EXISTS campaign_requests (
+        id          SERIAL PRIMARY KEY,
+        email       TEXT NOT NULL UNIQUE,
+        name        TEXT NOT NULL,
+        kind        TEXT NOT NULL,
+        title       TEXT NOT NULL,
+        description TEXT NOT NULL,
+        url         TEXT NOT NULL,
+        image_url   TEXT,
+        theme       TEXT,
+        lang        TEXT NOT NULL,
+        status      TEXT NOT NULL DEFAULT 'pending',
+        campaign_id INTEGER,
+        notified_at TIMESTAMPTZ,
+        decided_at  TIMESTAMPTZ,
+        created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
       );`
     )
     .then(() => undefined)

@@ -11,12 +11,12 @@ export const fr = {
     cta: "Accès anticipé",
   },
   hero: {
-    badge: "Bientôt disponible — inscriptions ouvertes",
+    badge: "Lancement : 50 campagnes offertes",
     title: "La pub qui touche",
     titleAccent: "les communautés Discord.",
     subtitle:
       "Youtubeurs, marques, créateurs : diffuse ta campagne sur des serveurs Discord de ton thème. Admins de serveurs : ajoute Polpi, gagne de l'argent à chaque campagne et des points pour faire connaître ton serveur.",
-    primary: "Lancer une campagne",
+    primary: "Lancer ma campagne gratuite",
     secondary: "Ajouter Polpi à mon serveur",
     preview: {
       channel: "#annonces",
@@ -73,11 +73,13 @@ export const fr = {
     ],
   },
   advertisers: {
-    title: "Lance ta première campagne",
+    title: "Lance ta campagne gratuite",
     subtitle:
-      "Dis-nous ce que tu veux promouvoir. On te recontacte pour lancer ta campagne dès l'ouverture, auprès des premiers serveurs partenaires.",
+      "Pour le lancement, les 50 premières campagnes sont offertes : une par annonceur, jusqu'à 300 affichages sur les serveurs de ton thème. Chaque campagne est vérifiée avant diffusion.",
+    slots: { left: "places restantes sur", full: "Toutes les places gratuites sont prises. Laisse quand même ta campagne : on te recontacte en priorité." },
     name: "Ton nom ou ton entreprise",
     namePlaceholder: "PixelCraft, Ma Boutique…",
+    namehint: "Affiché en haut de l'annonce.",
     kind: "Tu es…",
     kindOptions: [
       { value: "youtuber", label: "Youtubeur / streamer / créateur" },
@@ -85,21 +87,22 @@ export const fr = {
       { value: "server", label: "Serveur Discord" },
       { value: "other", label: "Autre" },
     ],
-    link: "Ce que tu veux promouvoir",
+    adTitle: "Titre de l'annonce",
+    adTitlePlaceholder: "🎬 Nouvelle vidéo : je survis 100 jours en hardcore",
+    description: "Texte de l'annonce",
+    descriptionPlaceholder: "Ce que les membres vont découvrir, en quelques phrases.",
+    link: "Lien à promouvoir",
     linkPlaceholder: "https://…",
-    budget: "Budget mensuel envisagé",
-    budgetOptions: [
-      { value: "lt50", label: "Moins de 50 €" },
-      { value: "50-200", label: "50 à 200 €" },
-      { value: "200-1k", label: "200 à 1 000 €" },
-      { value: "gt1k", label: "Plus de 1 000 €" },
-      { value: "unknown", label: "Je ne sais pas encore" },
-    ],
-    message: "Un mot sur ta campagne",
-    messagePlaceholder: "Ton public, tes objectifs, tes dates…",
-    consent: "J'accepte d'être recontacté par email au sujet de ma campagne Polpi. Je peux me désinscrire à tout moment.",
-    submit: "Être recontacté",
-    success: "Merci ! On revient vers toi très vite pour préparer ta campagne. 🐙",
+    image: "Lien d'une image",
+    imagePlaceholder: "https://…/image.png",
+    theme: "Serveurs ciblés",
+    themeAll: "Tous les thèmes",
+    consent: "J'accepte que Polpi vérifie et diffuse ma campagne, et me contacte par email à son sujet.",
+    submit: "Envoyer ma campagne",
+    success: "Campagne reçue ! On la vérifie et tu reçois un email dès qu'elle est diffusée. 🐙",
+    errors: {
+      exists: "Tu as déjà envoyé une campagne gratuite avec cet email.",
+    },
   },
   waitlist: {
     title: "Deviens serveur partenaire",
@@ -152,11 +155,11 @@ export const fr = {
     list: [
       {
         q: "Combien gagne un serveur partenaire ?",
-        a: "Une part de ce que paient les annonceurs pour chaque campagne affichée sur ton serveur, calculée sur les affichages et les clics mesurés, plus des points Polpi. Les conditions exactes seront annoncées au lancement.",
+        a: "Pendant le lancement, les campagnes sont offertes aux annonceurs : ton serveur gagne des points Polpi à chaque affichage. Ensuite, il touchera aussi une part de ce que paient les annonceurs, calculée sur les affichages et les clics mesurés.",
       },
       {
         q: "Combien coûte une campagne ?",
-        a: "C'est toi qui fixes ton budget. Les tarifs seront annoncés à l'ouverture : laisse-nous tes coordonnées pour lancer une des premières campagnes.",
+        a: "Rien pour l'instant : les 50 premières campagnes sont gratuites, jusqu'à 300 affichages chacune. Les campagnes payantes, avec le budget de ton choix, arriveront ensuite.",
       },
       {
         q: "Est-ce que ça respecte les règles de Discord ?",
@@ -200,8 +203,8 @@ export const fr = {
     ],
     privacyTitle: "Politique de confidentialité",
     privacyBody: [
-      ["Données collectées", "Serveurs partenaires : ton email, le nom, le lien d'invitation et le thème de ton serveur, ton pseudo Discord si tu le fournis, ainsi que la langue du site. À partir du lien d'invitation, nous récupérons auprès de Discord les informations publiques du serveur (identifiant et nombre de membres) pour afficher les statistiques du réseau. Annonceurs : ton email, ton nom ou celui de ton entreprise, ton type d'activité, ton budget envisagé et, si tu les fournis, le lien à promouvoir et ton message."],
-      ["Finalité", "Te prévenir du lancement de Polpi, préparer l'ouverture du réseau (adapter les thèmes disponibles) et, pour les annonceurs, te recontacter pour préparer ta campagne. Tes données ne sont jamais vendues ni partagées avec des tiers à des fins commerciales."],
+      ["Données collectées", "Serveurs partenaires : ton email, le nom, le lien d'invitation et le thème de ton serveur, ton pseudo Discord si tu le fournis, ainsi que la langue du site. À partir du lien d'invitation, nous récupérons auprès de Discord les informations publiques du serveur (identifiant et nombre de membres) pour afficher les statistiques du réseau. Annonceurs : ton email, ton nom ou celui de ton entreprise, ton type d'activité et le contenu de ta campagne (titre, texte, lien, image, thème ciblé)."],
+      ["Finalité", "Te prévenir du lancement de Polpi, préparer l'ouverture du réseau (adapter les thèmes disponibles) et, pour les annonceurs, vérifier ta campagne, la diffuser et te contacter à son sujet. Tes données ne sont jamais vendues ni partagées avec des tiers à des fins commerciales."],
       ["Base légale", "Ton consentement, que tu donnes en cochant la case du formulaire et que tu peux retirer à tout moment."],
       ["Durée de conservation", "Jusqu'au lancement du service, puis au maximum 12 mois si tu n'y donnes pas suite, ou jusqu'à ta demande de suppression."],
       ["Mesure d'audience", "Le site utilise Vercel Analytics pour compter les visites de façon anonyme, sans cookies et sans suivi d'une personne d'un site à l'autre."],

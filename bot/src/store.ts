@@ -23,6 +23,23 @@ export type Campaign = {
   button_label: string | null;
   theme: string | null;
   active: boolean;
+  /** Stops showing after this many posts (free campaigns); null = no limit. */
+  max_posts: number | null;
+};
+
+export type CampaignRequest = {
+  id: number;
+  email: string;
+  name: string;
+  kind: string;
+  title: string;
+  description: string;
+  url: string;
+  image_url: string | null;
+  theme: string | null;
+  lang: string;
+  status: "pending" | "approved" | "rejected";
+  campaign_id: number | null;
 };
 
 // ---- Servers ----
@@ -81,11 +98,13 @@ export async function touchGuild(guildId: string) {
 
 // ---- Campaigns ----
 
-export async function createCampaign(c: Omit<Campaign, "id" | "active">) {
+type NewCampaign = Omit<Campaign, "id" | "active" | "max_posts"> & { max_posts?: number | null; request_id?: number | null };
+
+export async function createCampaign(c: NewCampaign) {
   const { rows } = await pool.query<Campaign>(
-    `INSERT INTO campaigns (title, description, url, image_url, author, button_label, theme)
-     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
-    [c.title, c.description, c.url, c.image_url, c.author, c.button_label, c.theme]
+    `INSERT INTO campaigns (title, description, url, image_url, author, button_label, theme, max_posts, request_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
+    [c.title, c.description, c.url, c.image_url, c.author, c.button_label, c.theme, c.max_posts ?? null, c.request_id ?? null]
   );
   return rows[0];
 }
@@ -112,17 +131,89 @@ export async function setCampaignActive(id: number, active: boolean) {
 
 /**
  * The campaign to show next on a server: active, matching the server's theme (or open to all),
- * and the one this server has shown the least, then the longest ago.
+ * not past its post limit, and the one this server has shown the least, then the longest ago.
  */
 export async function nextCampaignFor(guild: Pick<Guild, "guild_id" | "theme">) {
   const { rows } = await pool.query<Campaign>(
     `SELECT c.* FROM campaigns c
      LEFT JOIN posts p ON p.campaign_id = c.id AND p.guild_id = $1
      WHERE c.active AND (c.theme IS NULL OR c.theme = $2)
+       AND (c.max_posts IS NULL OR (SELECT COUNT(*) FROM posts a WHERE a.campaign_id = c.id) < c.max_posts)
      GROUP BY c.id
      ORDER BY COUNT(p.id), MAX(p.posted_at) NULLS FIRST, random()
      LIMIT 1`,
     [guild.guild_id, guild.theme]
+  );
+  return rows[0] ?? null;
+}
+
+// ---- Free campaign requests (sent from the website) ----
+
+/** Requests the owner has not been told about yet. */
+export async function unnotifiedRequests() {
+  const { rows } = await pool.query<CampaignRequest>(
+    `SELECT * FROM campaign_requests WHERE status = 'pending' AND notified_at IS NULL ORDER BY id LIMIT 10`
+  );
+  return rows;
+}
+
+export async function markRequestNotified(id: number) {
+  await pool.query(`UPDATE campaign_requests SET notified_at = now() WHERE id = $1`, [id]);
+}
+
+/** Requests still waiting for a decision, for /campagne demandes. */
+export async function pendingRequests() {
+  const { rows } = await pool.query<CampaignRequest>(
+    `SELECT * FROM campaign_requests WHERE status = 'pending' ORDER BY id LIMIT 25`
+  );
+  return rows;
+}
+
+export async function getRequest(id: number) {
+  const { rows } = await pool.query<CampaignRequest>(`SELECT * FROM campaign_requests WHERE id = $1`, [id]);
+  return rows[0] ?? null;
+}
+
+/**
+ * Accepts a pending request: creates its campaign, capped at maxPosts.
+ * Returns null if it was already decided (e.g. clicked twice).
+ */
+export async function approveRequest(id: number, maxPosts: number) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query<CampaignRequest>(
+      `UPDATE campaign_requests SET status = 'approved', decided_at = now()
+       WHERE id = $1 AND status = 'pending' RETURNING *`,
+      [id]
+    );
+    const request = rows[0];
+    if (!request) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+    const { rows: created } = await client.query<Campaign>(
+      `INSERT INTO campaigns (title, description, url, image_url, author, theme, max_posts, request_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+      [request.title, request.description, request.url, request.image_url, request.name, request.theme, maxPosts, request.id]
+    );
+    await client.query(`UPDATE campaign_requests SET campaign_id = $2 WHERE id = $1`, [id, created[0].id]);
+    await client.query("COMMIT");
+    return { request, campaign: created[0] };
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+/** Rejects a pending request; its free spot opens again. Returns null if it was already decided. */
+export async function rejectRequest(id: number) {
+  const { rows } = await pool.query<CampaignRequest>(
+    `UPDATE campaign_requests SET status = 'rejected', decided_at = now()
+     WHERE id = $1 AND status = 'pending' RETURNING *`,
+    [id]
   );
   return rows[0] ?? null;
 }

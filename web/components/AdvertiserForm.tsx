@@ -1,40 +1,51 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Dictionary } from "@/dictionaries/fr";
 import type { Locale } from "@/lib/i18n";
 import { Mascot } from "./Mascot";
 import { field } from "./WaitlistForm";
 
-type Status = "idle" | "submitting" | "success" | "invalid" | "error";
+type Status = "idle" | "submitting" | "success" | "invalid" | "exists" | "error";
+type Slots = { left: number; total: number };
 
-/** "I want to advertise" form: collects advertiser leads before payments exist. */
+/** Free campaign form: the advertiser writes their ad, the Polpi team reviews it before it goes live. */
 export function AdvertiserForm({ dict, lang }: { dict: Dictionary; lang: Locale }) {
   const t = dict.advertisers;
   const shared = dict.waitlist;
   const [status, setStatus] = useState<Status>("idle");
+  const [slots, setSlots] = useState<Slots | null>(null);
+
+  useEffect(() => {
+    fetch("/api/campaigns")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: Slots | null) => data && setSlots(data))
+      .catch(() => {});
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus("submitting");
     const data = new FormData(e.currentTarget);
     try {
-      const res = await fetch("/api/advertisers", {
+      const res = await fetch("/api/campaigns", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: data.get("email"),
           name: data.get("name"),
           kind: data.get("kind"),
-          link: data.get("link"),
-          budget: data.get("budget"),
-          message: data.get("message"),
+          title: data.get("title"),
+          description: data.get("description"),
+          url: data.get("url"),
+          image: data.get("image"),
+          theme: data.get("theme"),
           consent: data.get("consent") === "on",
           website: data.get("website"),
           lang,
         }),
       });
-      setStatus(res.ok ? "success" : res.status === 400 ? "invalid" : "error");
+      setStatus(res.ok ? "success" : res.status === 409 ? "exists" : res.status === 400 ? "invalid" : "error");
     } catch {
       setStatus("error");
     }
@@ -50,16 +61,24 @@ export function AdvertiserForm({ dict, lang }: { dict: Dictionary; lang: Locale 
   }
 
   const optional = <span className="font-normal text-muted"> ({shared.optional})</span>;
+  const errors = { invalid: shared.errors.invalid, exists: t.errors.exists, error: shared.errors.generic } as const;
 
   return (
     <form onSubmit={onSubmit} className="card grid gap-5 rounded-3xl border-2 border-border bg-surface p-6 sm:grid-cols-2 sm:p-8">
+      {slots && (
+        <p className="rounded-2xl bg-brand-soft px-4 py-3 text-center text-sm font-bold sm:col-span-2">
+          {slots.left > 0 ? (
+            <>
+              🎁 <span className="text-lg">{slots.left}</span> {t.slots.left} {slots.total}
+            </>
+          ) : (
+            t.slots.full
+          )}
+        </p>
+      )}
       <label className="text-sm font-bold">
         {shared.email}
         <input name="email" type="email" required autoComplete="email" placeholder={shared.emailPlaceholder} className={field} />
-      </label>
-      <label className="text-sm font-bold">
-        {t.name}
-        <input name="name" required maxLength={100} autoComplete="organization" placeholder={t.namePlaceholder} className={field} />
       </label>
       <label className="text-sm font-bold">
         {t.kind}
@@ -71,23 +90,35 @@ export function AdvertiserForm({ dict, lang }: { dict: Dictionary; lang: Locale 
         </select>
       </label>
       <label className="text-sm font-bold">
-        {t.budget}
-        <select name="budget" required defaultValue="" className={field}>
-          <option value="" disabled>{shared.choose}</option>
-          {t.budgetOptions.map((o) => (
+        {t.name}
+        <input name="name" required maxLength={100} autoComplete="organization" placeholder={t.namePlaceholder} className={field} />
+        <span className="mt-1 block text-xs font-normal text-muted">{t.namehint}</span>
+      </label>
+      <label className="text-sm font-bold">
+        {t.theme}
+        <select name="theme" defaultValue="" className={field}>
+          <option value="">{t.themeAll}</option>
+          {shared.themeOptions.map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
         </select>
       </label>
       <label className="text-sm font-bold sm:col-span-2">
-        {t.link}
-        {optional}
-        <input name="link" type="url" maxLength={300} placeholder={t.linkPlaceholder} className={field} />
+        {t.adTitle}
+        <input name="title" required maxLength={200} placeholder={t.adTitlePlaceholder} className={field} />
       </label>
       <label className="text-sm font-bold sm:col-span-2">
-        {t.message}
+        {t.description}
+        <textarea name="description" required rows={4} maxLength={1000} placeholder={t.descriptionPlaceholder} className={field} />
+      </label>
+      <label className="text-sm font-bold">
+        {t.link}
+        <input name="url" type="url" required maxLength={500} placeholder={t.linkPlaceholder} className={field} />
+      </label>
+      <label className="text-sm font-bold">
+        {t.image}
         {optional}
-        <textarea name="message" rows={3} maxLength={1000} placeholder={t.messagePlaceholder} className={field} />
+        <input name="image" type="url" maxLength={500} placeholder={t.imagePlaceholder} className={field} />
       </label>
 
       {/* Honeypot, hidden from humans */}
@@ -111,10 +142,8 @@ export function AdvertiserForm({ dict, lang }: { dict: Dictionary; lang: Locale 
         >
           {status === "submitting" ? shared.submitting : t.submit}
         </button>
-        {(status === "invalid" || status === "error") && (
-          <p role="alert" className="mt-3 text-center text-sm text-danger">
-            {status === "invalid" ? shared.errors.invalid : shared.errors.generic}
-          </p>
+        {(status === "invalid" || status === "exists" || status === "error") && (
+          <p role="alert" className="mt-3 text-center text-sm text-danger">{errors[status]}</p>
         )}
       </div>
     </form>

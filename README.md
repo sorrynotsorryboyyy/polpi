@@ -32,11 +32,21 @@ npm run dev                  # http://localhost:3000
 ## Récupérer les inscrits
 
 - **Serveurs partenaires** : `https://<ton-site>/api/waitlist/export?token=<ADMIN_TOKEN>` télécharge un CSV (email, pseudo Discord, serveur, lien d'invitation, nombre de membres, thème, langue).
-- **Annonceurs** : `https://<ton-site>/api/advertisers/export?token=<ADMIN_TOKEN>` télécharge un CSV (email, nom, type, budget, lien, message, langue). Un annonceur qui renvoie le formulaire met à jour sa fiche.
+- **Annonceurs (ancien formulaire)** : `https://<ton-site>/api/advertisers/export?token=<ADMIN_TOKEN>` télécharge les contacts laissés avant le lancement des campagnes gratuites.
+
+## Campagnes gratuites du lancement
+
+Les `FREE_CAMPAIGNS` premières campagnes (50 par défaut, variable du site) sont offertes : une par email, plafonnée à `FREE_MAX_POSTS` affichages (300 par défaut, variable du bot). Le compteur de places est affiché au-dessus du formulaire ; une demande refusée libère sa place.
+
+1. L'annonceur remplit le formulaire du site (titre, texte, lien, image, thème ciblé) : la demande est enregistrée dans `campaign_requests`.
+2. Dans la minute, le bot t'envoie la demande **en message privé** (`OWNER_ID`), avec l'aperçu exact de l'annonce et deux boutons **Accepter** / **Refuser**. Tes messages privés doivent être ouverts aux membres de ton serveur.
+3. Accepter crée la campagne et la met en rotation sur les serveurs du thème jusqu'au plafond. Le message t'indique l'email de l'annonceur pour le prévenir.
+
+`/campagne demandes` réaffiche les demandes en attente (si tu as raté un message privé).
 
 ## Compteur du réseau
 
-`/api/stats` renvoie le nombre de serveurs partenaires inscrits et leur total de membres, affichés sur la page d'accueil (c'est l'audience vendue aux annonceurs). Le nombre de membres vient du lien d'invitation (API publique de Discord) : il est relevé à l'inscription puis rafraîchi toutes les 12 h. Un serveur inscrit par deux admins ne compte qu'une fois. Le compteur reste caché tant qu'il y a moins de `NEXT_PUBLIC_STATS_MIN` serveurs (1 par défaut).
+`/api/stats` renvoie le nombre de serveurs du réseau (inscrits sur le site ou équipés du bot) et leur total de membres, affichés sur la page d'accueil (c'est l'audience vendue aux annonceurs). Le nombre de membres vient du lien d'invitation (API publique de Discord) : il est relevé à l'inscription puis rafraîchi toutes les 12 h. Pour les serveurs équipés du bot, c'est le nombre de membres relevé par le bot. Un serveur inscrit deux fois, ou inscrit et équipé du bot, ne compte qu'une fois. Le compteur reste caché tant qu'il y a moins de `NEXT_PUBLIC_STATS_MIN` serveurs (1 par défaut).
 
 ## Le bot
 
@@ -77,6 +87,7 @@ Pour toi seulement (visibles sur `ADMIN_GUILD_ID`, et refusées à tout autre co
 - `/campagne creer titre description lien [image] [auteur] [bouton] [theme]` : crée une campagne. Sans thème, elle peut s'afficher partout. Écris `\n` dans la description pour aller à la ligne.
 - `/campagne apercu id` : voir l'annonce telle qu'elle sera affichée, visible par toi seul.
 - `/campagne liste`, `/campagne stop id`, `/campagne activer id`, `/campagne stats [id]`.
+- `/campagne demandes` : campagnes gratuites envoyées depuis le site et en attente de validation.
 
 ### Identité visuelle
 
@@ -84,7 +95,7 @@ L'avatar et la bannière du bot sont dans `bot/assets/`. `npm run brand` (dans `
 
 ### Comment une campagne est diffusée et mesurée
 
-- Chaque minute, le bot regarde les serveurs dont la fréquence est écoulée et publie la campagne active du bon thème que ce serveur a le moins montrée.
+- Chaque minute, le bot regarde les serveurs dont la fréquence est écoulée et publie la campagne active du bon thème que ce serveur a le moins montrée. Une campagne qui a atteint son plafond d'affichages (tous serveurs confondus) n'est plus publiée.
 - Le message est clairement marqué « Sponsorisé ». Son bouton pointe vers `SITE_URL/c/<code>`, un code unique par campagne et par serveur. Le site compte le clic puis redirige vers le lien de l'annonceur.
 - Les visiteurs uniques sont comptés grâce à une empreinte non réversible, jamais l'adresse IP en clair. Les robots d'aperçu de liens (dont celui de Discord) ne sont pas comptés.
 - **Affichages** = nombre de publications (avec le nombre de membres du serveur au moment de la publication).
@@ -99,7 +110,6 @@ N'oublie pas d'arrêter le bot lancé sur ton ordinateur : deux bots avec le mê
 
 ## Prochaines étapes
 
-1. Tester le bot sur un premier serveur partenaire.
-2. Paiement des campagnes par les annonceurs (Stripe Checkout).
-3. Points Polpi et campagnes gratuites entre serveurs.
-4. Reversement automatique aux serveurs (Stripe Connect).
+1. Points Polpi : chaque publication automatique rapporte des points au serveur, dépensés avec `/promouvoir` pour diffuser sa propre campagne.
+2. Paiement des campagnes par les annonceurs (Stripe Checkout), une fois la micro-entreprise créée.
+3. Reversement automatique aux serveurs (Stripe Connect).

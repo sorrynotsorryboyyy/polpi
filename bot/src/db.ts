@@ -64,7 +64,27 @@ export async function ensureSchema() {
       visitor    TEXT NOT NULL,
       clicked_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    -- Free campaigns sent from the website, reviewed by the owner on Discord. Also created by the site.
+    CREATE TABLE IF NOT EXISTS campaign_requests (
+      id          SERIAL PRIMARY KEY,
+      email       TEXT NOT NULL UNIQUE,
+      name        TEXT NOT NULL,
+      kind        TEXT NOT NULL,
+      title       TEXT NOT NULL,
+      description TEXT NOT NULL,
+      url         TEXT NOT NULL,
+      image_url   TEXT,
+      theme       TEXT,
+      lang        TEXT NOT NULL,
+      status      TEXT NOT NULL DEFAULT 'pending',
+      campaign_id INTEGER,
+      notified_at TIMESTAMPTZ,
+      decided_at  TIMESTAMPTZ,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
     ALTER TABLE guilds ADD COLUMN IF NOT EXISTS lang TEXT NOT NULL DEFAULT 'fr';
+    ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS max_posts INTEGER;
+    ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS request_id INTEGER;
     CREATE INDEX IF NOT EXISTS posts_guild_idx ON posts (guild_id, campaign_id);
     CREATE INDEX IF NOT EXISTS clicks_code_idx ON clicks (code);
   `);
