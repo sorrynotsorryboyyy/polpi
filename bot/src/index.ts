@@ -1,6 +1,6 @@
 import { ActivityType, Client, Events, GatewayIntentBits, MessageFlags, PermissionFlagsBits, REST, Routes, type Guild } from "discord.js";
 import { ensureSchema } from "./db.ts";
-import { adminCommands, handleCommand, helpCard, publicCommands } from "./commands.ts";
+import { adminCommands, handleCommand, handleModal, helpCard, publicCommands } from "./commands.ts";
 import { texts } from "./i18n.ts";
 import { startScheduler } from "./ads.ts";
 import { handleRequestButton, startRequestWatcher } from "./requests.ts";
@@ -66,7 +66,16 @@ client.on(Events.GuildCreate, (guild) => {
 client.on(Events.GuildDelete, (guild) => markGuildLeft(guild.id).catch(console.error));
 
 client.on(Events.InteractionCreate, async (interaction) => {
-  if (interaction.isButton() && interaction.customId.startsWith("req:")) {
+  if (interaction.isModalSubmit()) {
+    await handleModal(interaction).catch(async (err) => {
+      console.error("form failed", err);
+      const content = texts.fr.error;
+      if (interaction.deferred || interaction.replied) await interaction.editReply({ content, embeds: [] }).catch(() => {});
+      else await interaction.reply({ content, flags: MessageFlags.Ephemeral }).catch(() => {});
+    });
+    return;
+  }
+  if (interaction.isButton() && /^(req|promo):/.test(interaction.customId)) {
     await handleRequestButton(interaction).catch((err) => console.error("request button failed", err));
     return;
   }

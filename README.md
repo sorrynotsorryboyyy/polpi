@@ -80,6 +80,8 @@ Pour les admins de chaque serveur (permission *Gérer le serveur*) :
 - `/publier` : publie une campagne tout de suite (pratique pour tester).
 - `/stats` : affichages et clics des campagnes sur ce serveur.
 - `/pause` : met en pause ; `/pause reprendre:Vrai` relance.
+- `/points` : solde de points Polpi du serveur et derniers mouvements.
+- `/promouvoir points` : dépense des points pour diffuser une campagne du serveur (formulaire dans Discord) sur d'autres serveurs du même thème, après validation.
 - `/langue` : langue du bot sur le serveur (français par défaut, ou anglais) : annonces, boutons, aide et réponses.
 - `/aide` : présentation du bot (aussi envoyée dans le salon système quand le bot rejoint un serveur).
 
@@ -87,7 +89,7 @@ Pour toi seulement (visibles sur `ADMIN_GUILD_ID`, et refusées à tout autre co
 - `/campagne creer titre description lien [image] [auteur] [bouton] [theme]` : crée une campagne. Sans thème, elle peut s'afficher partout. Écris `\n` dans la description pour aller à la ligne.
 - `/campagne apercu id` : voir l'annonce telle qu'elle sera affichée, visible par toi seul.
 - `/campagne liste`, `/campagne stop id`, `/campagne activer id`, `/campagne stats [id]`.
-- `/campagne demandes` : campagnes gratuites envoyées depuis le site et en attente de validation.
+- `/campagne demandes` : campagnes en attente de validation (gratuites du site et `/promouvoir`).
 
 ### Identité visuelle
 
@@ -108,8 +110,14 @@ Variables du service : `DISCORD_TOKEN`, `OWNER_ID`, `ADMIN_GUILD_ID`, `DATABASE_
 
 N'oublie pas d'arrêter le bot lancé sur ton ordinateur : deux bots avec le même jeton publieraient en double.
 
+### Points Polpi
+
+- **Gagner** : chaque publication **automatique** rapporte 1 point au serveur, 4 maximum par 24 h (pour qu'une fréquence rapide ne serve pas à accumuler des points). `/publier` ne rapporte rien. Le premier `/setup` offre 20 points de bienvenue.
+- **Dépenser** : `/promouvoir points` (10 minimum). 1 point = 1 affichage de la campagne sur un autre serveur du même thème, jamais sur le serveur lui-même. Les points sont réservés à l'envoi.
+- **Valider** : tu reçois la demande en message privé (Accepter / Refuser), comme les campagnes gratuites. Refuser rend les points. L'admin qui a envoyé la campagne est prévenu en privé.
+- Les mouvements sont enregistrés dans `point_events` (le solde est leur somme). Les points n'ont aucune valeur en argent.
+
 ## Prochaines étapes
 
-1. Points Polpi : chaque publication automatique rapporte des points au serveur, dépensés avec `/promouvoir` pour diffuser sa propre campagne.
-2. Paiement des campagnes par les annonceurs (Stripe Checkout), une fois la micro-entreprise créée.
-3. Reversement automatique aux serveurs (Stripe Connect).
+1. Paiement des campagnes par les annonceurs (Stripe Checkout), une fois la micro-entreprise créée.
+2. Reversement automatique aux serveurs (Stripe Connect).

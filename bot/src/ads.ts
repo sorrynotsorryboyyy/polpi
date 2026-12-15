@@ -10,6 +10,7 @@ import {
 } from "discord.js";
 import { COLORS, ICON_URL, PUBLIC_URL } from "./ui.ts";
 import { asLang, texts, type Lang } from "./i18n.ts";
+import { earnForPost } from "./points.ts";
 import { dueGuilds, nextCampaignFor, recordPost, touchGuild, trackingCode, type Campaign, type Guild } from "./store.ts";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
@@ -48,8 +49,11 @@ export type PostResult =
   | { ok: true; campaign: Campaign; url: string }
   | { ok: false; reason: "no-campaign" | "no-channel" | "no-permission" };
 
-/** Posts the next campaign in a server's ad channel and records it. */
-export async function postNextAd(client: Client, guild: Guild): Promise<PostResult> {
+/**
+ * Posts the next campaign in a server's ad channel and records it.
+ * Automatic posts earn the server Polpi points; /publier (auto = false) is a test and earns none.
+ */
+export async function postNextAd(client: Client, guild: Guild, { auto = false } = {}): Promise<PostResult> {
   const campaign = await nextCampaignFor(guild);
   if (!campaign) return { ok: false, reason: "no-campaign" };
 
@@ -65,7 +69,8 @@ export async function postNextAd(client: Client, guild: Guild): Promise<PostResu
   const url = `${SITE_URL}/c/${code}`;
   const message = await textChannel.send(adMessage(campaign, url, asLang(guild.lang)));
 
-  await recordPost(campaign.id, guild.guild_id, textChannel.id, message.id, textChannel.guild.memberCount ?? null);
+  const postId = await recordPost(campaign.id, guild.guild_id, textChannel.id, message.id, textChannel.guild.memberCount ?? null);
+  if (auto) await earnForPost(guild.guild_id, postId);
   await touchGuild(guild.guild_id);
   return { ok: true, campaign, url };
 }
@@ -79,7 +84,7 @@ export function startScheduler(client: Client) {
     try {
       for (const guild of await dueGuilds()) {
         try {
-          const result = await postNextAd(client, guild);
+          const result = await postNextAd(client, guild, { auto: true });
           if (!result.ok && result.reason !== "no-campaign") {
             // Channel gone or permissions removed: wait a full period before trying again.
             console.warn(`[ads] ${guild.guild_id}: ${result.reason}`);

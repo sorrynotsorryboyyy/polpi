@@ -138,6 +138,7 @@ export async function nextCampaignFor(guild: Pick<Guild, "guild_id" | "theme">) 
     `SELECT c.* FROM campaigns c
      LEFT JOIN posts p ON p.campaign_id = c.id AND p.guild_id = $1
      WHERE c.active AND (c.theme IS NULL OR c.theme = $2)
+       AND (c.source_guild_id IS NULL OR c.source_guild_id <> $1)
        AND (c.max_posts IS NULL OR (SELECT COUNT(*) FROM posts a WHERE a.campaign_id = c.id) < c.max_posts)
      GROUP BY c.id
      ORDER BY COUNT(p.id), MAX(p.posted_at) NULLS FIRST, random()
@@ -241,10 +242,11 @@ export async function trackingCode(campaignId: number, guildId: string) {
 }
 
 export async function recordPost(campaignId: number, guildId: string, channelId: string, messageId: string, memberCount: number | null) {
-  await pool.query(
-    `INSERT INTO posts (campaign_id, guild_id, channel_id, message_id, member_count) VALUES ($1, $2, $3, $4, $5)`,
+  const { rows } = await pool.query<{ id: number }>(
+    `INSERT INTO posts (campaign_id, guild_id, channel_id, message_id, member_count) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
     [campaignId, guildId, channelId, messageId, memberCount]
   );
+  return rows[0].id;
 }
 
 // ---- Stats ----

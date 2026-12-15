@@ -5,6 +5,7 @@ import {
   PermissionFlagsBits,
   SlashCommandBuilder,
   type ChatInputCommandInteraction,
+  type ModalSubmitInteraction,
   type EmbedBuilder,
   type GuildTextBasedChannel,
 } from "discord.js";
@@ -12,7 +13,9 @@ import { NEEDED, adMessage, postNextAd } from "./ads.ts";
 import { FREQUENCIES, THEMES, frequencyLabel, themeLabel } from "./themes.ts";
 import { LANGS, asLang, count, texts, type Lang } from "./i18n.ts";
 import { PUBLIC_URL, card } from "./ui.ts";
-import { requestMessage } from "./requests.ts";
+import { promoMessage, requestMessage } from "./requests.ts";
+import { pointsCommand, promoteCommand, promoteSubmit } from "./promo.ts";
+import { MIN_PROMO_POINTS, grantWelcome, pendingPromos } from "./points.ts";
 import { isImageUrl } from "./image.ts";
 import {
   campaignStats,
@@ -86,6 +89,21 @@ export const publicCommands = [
       o.setName("langue").setDescription("Langue des annonces et des messages").setDescriptionLocalizations(en("Language of ads and messages"))
         .setRequired(true).addChoices(...LANGS.map((l) => ({ name: l.label, value: l.value })))),
   new SlashCommandBuilder()
+    .setName("points")
+    .setDescription("Le solde de points Polpi de ton serveur")
+    .setDescriptionLocalizations(en("Your server's Polpi points balance"))
+    .setContexts(InteractionContextType.Guild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder()
+    .setName("promouvoir")
+    .setDescription("Dépenser tes points pour faire connaître ton serveur sur d'autres serveurs de ton thème")
+    .setDescriptionLocalizations(en("Spend your points to promote your server on other servers in your niche"))
+    .setContexts(InteractionContextType.Guild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addIntegerOption((o) =>
+      o.setName("points").setDescription("Points à dépenser : 1 point = 1 affichage").setDescriptionLocalizations(en("Points to spend: 1 point = 1 post"))
+        .setRequired(true).setMinValue(MIN_PROMO_POINTS).setMaxValue(1000)),
+  new SlashCommandBuilder()
     .setName("aide")
     .setDescription("Comment fonctionne Polpi")
     .setDescriptionLocalizations(en("How Polpi works"))
@@ -112,7 +130,7 @@ export const adminCommands = [
       s.setName("apercu").setDescription("Voir une campagne telle qu'elle sera affichée (visible par toi seul)")
         .addIntegerOption((o) => o.setName("id").setDescription("Numéro de la campagne").setRequired(true)))
     .addSubcommand((s) => s.setName("liste").setDescription("Lister les campagnes"))
-    .addSubcommand((s) => s.setName("demandes").setDescription("Revoir les campagnes gratuites en attente de validation"))
+    .addSubcommand((s) => s.setName("demandes").setDescription("Revoir les campagnes (gratuites et /promouvoir) en attente de validation"))
     .addSubcommand((s) =>
       s.setName("stop").setDescription("Arrêter une campagne")
         .addIntegerOption((o) => o.setName("id").setDescription("Numéro de la campagne").setRequired(true)))
@@ -178,12 +196,15 @@ async function setup(i: ChatInputCommandInteraction<"cached">, lang: Lang) {
   }
   await upsertGuild(i.guildId, i.guild.name, i.guild.memberCount);
   await configureGuild(i.guildId, channel.id, hours, theme);
-  return send(i, card(`✅ ${t.setupDone.title}`, undefined, "success").addFields(
+  const bonus = await grantWelcome(i.guildId);
+  const embed = card(`✅ ${t.setupDone.title}`, undefined, "success").addFields(
     { name: t.setupDone.channel, value: `${channel}`, inline: true },
     { name: t.setupDone.frequency, value: frequencyLabel(hours, lang), inline: true },
     { name: t.setupDone.theme, value: themeLabel(theme, lang), inline: true },
     { name: t.setupDone.next, value: t.setupDone.nextText },
-  ));
+  );
+  if (bonus) embed.addFields({ name: t.setupDone.bonus, value: t.setupDone.bonusText(bonus) });
+  return send(i, embed);
 }
 
 async function publish(i: ChatInputCommandInteraction<"cached">, lang: Lang) {
@@ -261,10 +282,12 @@ async function campaign(i: ChatInputCommandInteraction<"cached">) {
   }
 
   if (sub === "demandes") {
-    const rows = await pendingRequests();
-    if (rows.length === 0) return send(i, card("Aucune demande en attente", "Les nouvelles demandes du site t'arrivent aussi en message privé."));
-    await i.reply({ content: `📬 **${rows.length}** demande(s) en attente :`, flags: MessageFlags.Ephemeral });
-    for (const r of rows.slice(0, 5)) await i.followUp({ ...requestMessage(r), flags: MessageFlags.Ephemeral });
+    const [rows, promos] = await Promise.all([pendingRequests(), pendingPromos()]);
+    const total = rows.length + promos.length;
+    if (total === 0) return send(i, card("Aucune demande en attente", "Les nouvelles demandes t'arrivent aussi en message privé."));
+    await i.reply({ content: `📬 **${total}** demande(s) en attente :`, flags: MessageFlags.Ephemeral });
+    const messages = [...rows.map(requestMessage), ...promos.map(promoMessage)];
+    for (const m of messages.slice(0, 8)) await i.followUp({ ...m, flags: MessageFlags.Ephemeral });
     return;
   }
 
@@ -293,6 +316,14 @@ export async function handleCommand(i: ChatInputCommandInteraction) {
     case "publier": return publish(i, lang);
     case "stats": return send(i, statsCard(lang, `📊 ${texts[lang].stats.title(i.guild.name)}`, await campaignStats({ guildId: i.guildId }), false));
     case "pause": return pause(i, lang);
+    case "points": return pointsCommand(i, lang);
+    case "promouvoir": return promoteCommand(i, lang);
     case "aide": return send(i, helpCard(lang));
   }
+}
+
+/** Routes a submitted form (modal) to its handler. */
+export async function handleModal(i: ModalSubmitInteraction) {
+  if (!i.inCachedGuild()) return;
+  if (i.customId.startsWith("promo:")) return promoteSubmit(i, await langOf(i.guildId));
 }

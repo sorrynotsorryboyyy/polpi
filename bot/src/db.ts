@@ -85,6 +85,36 @@ export async function ensureSchema() {
     ALTER TABLE guilds ADD COLUMN IF NOT EXISTS lang TEXT NOT NULL DEFAULT 'fr';
     ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS max_posts INTEGER;
     ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS request_id INTEGER;
+    -- Server running its own campaign with points: never shown on that server.
+    ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS source_guild_id TEXT;
+
+    -- Polpi points: one row per movement, the balance is the sum.
+    CREATE TABLE IF NOT EXISTS point_events (
+      id         SERIAL PRIMARY KEY,
+      guild_id   TEXT NOT NULL,
+      delta      INTEGER NOT NULL,
+      reason     TEXT NOT NULL,
+      ref_id     INTEGER,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS point_events_guild_idx ON point_events (guild_id, created_at);
+    -- Campaigns a server pays with its points (/promouvoir), reviewed by the owner.
+    CREATE TABLE IF NOT EXISTS promo_requests (
+      id          SERIAL PRIMARY KEY,
+      guild_id    TEXT NOT NULL,
+      user_id     TEXT NOT NULL,
+      title       TEXT NOT NULL,
+      description TEXT NOT NULL,
+      url         TEXT NOT NULL,
+      image_url   TEXT,
+      theme       TEXT,
+      points      INTEGER NOT NULL,
+      status      TEXT NOT NULL DEFAULT 'pending',
+      campaign_id INTEGER,
+      notified_at TIMESTAMPTZ,
+      decided_at  TIMESTAMPTZ,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
     CREATE INDEX IF NOT EXISTS posts_guild_idx ON posts (guild_id, campaign_id);
     CREATE INDEX IF NOT EXISTS clicks_code_idx ON clicks (code);
   `);
