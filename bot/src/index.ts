@@ -48,4 +48,13 @@ client.on(Events.InteractionCreate, async (interaction) => {
   }
 });
 
-await client.login(TOKEN);
+try {
+  await client.login(TOKEN);
+} catch (err) {
+  if ((err as { code?: string }).code === "TokenInvalid") {
+    console.error("DISCORD_TOKEN is invalid: copy it again from the Developer Portal (Bot → Reset Token) into bot/.env.");
+  } else {
+    console.error("Could not connect to Discord", err);
+  }
+  process.exit(1);
+}

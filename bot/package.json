@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "local": "node scripts/local.mjs",
     "dev": "tsx watch --env-file=.env src/index.ts",
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit"
@@ -17,6 +18,8 @@
     "tsx": "^4.23.16"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
     "typescript": "^5"

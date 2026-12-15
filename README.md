@@ -48,16 +48,20 @@ Le bot partage la base Postgres du site. Il crée lui-même ses tables (`guilds`
 2. Onglet **Bot** : clique sur **Reset Token** et copie le jeton (c'est `DISCORD_TOKEN`, ne le partage jamais). Laisse les trois *Privileged Gateway Intents* désactivés, le bot n'en a pas besoin.
 3. Dans Discord : *Paramètres → Avancés →* active le **Mode développeur**. Clic droit sur ton nom → *Copier l'identifiant* (`OWNER_ID`), puis clic droit sur ton serveur de test → *Copier l'identifiant du serveur* (`ADMIN_GUILD_ID`).
 
-### Lancer le bot sur ton ordinateur
+### Tester sur ton ordinateur (tout en local)
 
 ```bash
 cd bot
-cp .env.example .env      # puis remplir DISCORD_TOKEN, DATABASE_URL, SITE_URL, OWNER_ID, ADMIN_GUILD_ID
+cp .env.example .env      # puis remplir DISCORD_TOKEN, OWNER_ID et ADMIN_GUILD_ID
 npm install
-npm run dev
+npm run local
 ```
 
+`npm run local` lance tout d'un coup : une base de données locale (sauvegardée dans `bot/.localdb`, supprime ce dossier pour repartir de zéro), le site sur http://localhost:3000 et le bot. Les boutons des annonces pointent vers `http://localhost:3000/c/<code>`, donc les clics sont comptés par le site local. Pas besoin de remplir `DATABASE_URL` ni `SITE_URL`. Ctrl+C arrête tout.
+
 Au démarrage, le bot affiche un **lien d'invitation** dans la console : ouvre-le pour l'ajouter à ton serveur. Il demande seulement *Voir les salons*, *Envoyer des messages* et *Intégrer des liens*.
+
+Pour utiliser la vraie base (Railway) à la place : remplis `DATABASE_URL` et `SITE_URL` dans `.env`, puis lance `npm run dev`.
 
 ### Commandes
 
