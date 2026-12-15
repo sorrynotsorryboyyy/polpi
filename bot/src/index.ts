@@ -13,27 +13,41 @@ const ADMIN_GUILD_ID = process.env.ADMIN_GUILD_ID;
 // Only the Guilds intent: no access to members or message content.
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
-client.once(Events.ClientReady, async (c) => {
-  await ensureSchema();
-
-  const rest = new REST().setToken(TOKEN);
-  await rest.put(Routes.applicationCommands(c.application.id), { body: publicCommands.map((cmd) => cmd.toJSON()) });
-  if (ADMIN_GUILD_ID) {
-    await rest.put(Routes.applicationGuildCommands(c.application.id, ADMIN_GUILD_ID), {
+/** The /campagne commands live only on the owner's server; Discord refuses them until the bot is in it. */
+async function registerAdminCommands(appId: string) {
+  if (!ADMIN_GUILD_ID) {
+    console.warn("ADMIN_GUILD_ID is not set: the /campagne commands are not registered.");
+    return;
+  }
+  try {
+    await new REST().setToken(TOKEN).put(Routes.applicationGuildCommands(appId, ADMIN_GUILD_ID), {
       body: adminCommands.map((cmd) => cmd.toJSON()),
     });
-  } else {
-    console.warn("ADMIN_GUILD_ID is not set: the /campagne commands are not registered.");
+    console.log("/campagne commands registered on your server.");
+  } catch {
+    console.warn("/campagne commands will be added as soon as the bot joins your server (ADMIN_GUILD_ID).");
   }
+}
+
+client.once(Events.ClientReady, async (c) => {
+  const invite = `https://discord.com/oauth2/authorize?client_id=${c.application.id}&scope=bot+applications.commands&permissions=19456`;
+  console.log(`Polpi is online as ${c.user.tag} on ${c.guilds.cache.size} server(s).\nInvite link: ${invite}`);
+
+  await ensureSchema();
+  await new REST().setToken(TOKEN).put(Routes.applicationCommands(c.application.id), {
+    body: publicCommands.map((cmd) => cmd.toJSON()),
+  });
+  await registerAdminCommands(c.application.id);
 
   for (const guild of c.guilds.cache.values()) await upsertGuild(guild.id, guild.name, guild.memberCount);
   startScheduler(c);
-
-  const invite = `https://discord.com/oauth2/authorize?client_id=${c.application.id}&scope=bot+applications.commands&permissions=19456`;
-  console.log(`Polpi is online as ${c.user.tag} on ${c.guilds.cache.size} server(s).\nInvite link: ${invite}`);
 });
 
-client.on(Events.GuildCreate, (guild) => upsertGuild(guild.id, guild.name, guild.memberCount).catch(console.error));
+client.on(Events.GuildCreate, (guild) => {
+  console.log(`Added to server: ${guild.name}`);
+  upsertGuild(guild.id, guild.name, guild.memberCount).catch(console.error);
+  if (guild.id === ADMIN_GUILD_ID) void registerAdminCommands(guild.client.application.id);
+});
 client.on(Events.GuildDelete, (guild) => markGuildLeft(guild.id).catch(console.error));
 
 client.on(Events.InteractionCreate, async (interaction) => {
