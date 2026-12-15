@@ -8,7 +8,7 @@ La régie publicitaire des communautés Discord.
 
 Arborescence :
 - `web/` : site vitrine et listes d'attente annonceurs et partenaires (Next.js, déployé sur Vercel).
-- `bot/` : bot Discord (à venir, déployé sur Railway).
+- `bot/` : bot Discord (discord.js), qui publie les campagnes sur les serveurs partenaires. Voir « Le bot » plus bas.
 
 ## Lancer le site en local
 
@@ -38,9 +38,53 @@ npm run dev                  # http://localhost:3000
 
 `/api/stats` renvoie le nombre de serveurs partenaires inscrits et leur total de membres, affichés sur la page d'accueil (c'est l'audience vendue aux annonceurs). Le nombre de membres vient du lien d'invitation (API publique de Discord) : il est relevé à l'inscription puis rafraîchi toutes les 12 h. Un serveur inscrit par deux admins ne compte qu'une fois. Le compteur reste caché tant qu'il y a moins de `NEXT_PUBLIC_STATS_MIN` serveurs (1 par défaut).
 
+## Le bot
+
+Le bot partage la base Postgres du site. Il crée lui-même ses tables (`guilds`, `campaigns`, `campaign_links`, `posts`, `clicks`) au démarrage.
+
+### Créer le bot sur Discord (une seule fois)
+
+1. Va sur https://discord.com/developers/applications → **New Application** → nom « Polpi ». Dans *General Information*, mets l'avatar (la pieuvre).
+2. Onglet **Bot** : clique sur **Reset Token** et copie le jeton (c'est `DISCORD_TOKEN`, ne le partage jamais). Laisse les trois *Privileged Gateway Intents* désactivés, le bot n'en a pas besoin.
+3. Dans Discord : *Paramètres → Avancés →* active le **Mode développeur**. Clic droit sur ton nom → *Copier l'identifiant* (`OWNER_ID`), puis clic droit sur ton serveur de test → *Copier l'identifiant du serveur* (`ADMIN_GUILD_ID`).
+
+### Lancer le bot sur ton ordinateur
+
+```bash
+cd bot
+cp .env.example .env      # puis remplir DISCORD_TOKEN, DATABASE_URL, SITE_URL, OWNER_ID, ADMIN_GUILD_ID
+npm install
+npm run dev
+```
+
+Au démarrage, le bot affiche un **lien d'invitation** dans la console : ouvre-le pour l'ajouter à ton serveur. Il demande seulement *Voir les salons*, *Envoyer des messages* et *Intégrer des liens*.
+
+### Commandes
+
+Pour les admins de chaque serveur (permission *Gérer le serveur*) :
+- `/setup salon frequence theme` : où publier, à quelle fréquence et pour quel thème. Active la diffusion.
+- `/publier` : publie une campagne tout de suite (pratique pour tester).
+- `/stats` : affichages et clics des campagnes sur ce serveur.
+- `/pause` : met en pause ; `/pause reprendre:Vrai` relance.
+
+Pour toi seulement (visibles sur `ADMIN_GUILD_ID`, et refusées à tout autre compte que `OWNER_ID`) :
+- `/campagne creer titre description lien [image] [auteur] [bouton] [theme]` : crée une campagne. Sans thème, elle peut s'afficher partout. Écris `\n` dans la description pour aller à la ligne.
+- `/campagne liste`, `/campagne stop id`, `/campagne activer id`, `/campagne stats [id]`.
+
+### Comment une campagne est diffusée et mesurée
+
+- Chaque minute, le bot regarde les serveurs dont la fréquence est écoulée et publie la campagne active du bon thème que ce serveur a le moins montrée.
+- Le message est clairement marqué « Sponsorisé ». Son bouton pointe vers `SITE_URL/c/<code>`, un code unique par campagne et par serveur. Le site compte le clic puis redirige vers le lien de l'annonceur.
+- Les visiteurs uniques sont comptés grâce à une empreinte non réversible, jamais l'adresse IP en clair. Les robots d'aperçu de liens (dont celui de Discord) ne sont pas comptés.
+- **Affichages** = nombre de publications (avec le nombre de membres du serveur au moment de la publication).
+
+### Mettre le bot en ligne 24 h/24 (plus tard)
+
+Sur Railway : *New Service* → ce dépôt → **Root Directory : `bot`**, commande de démarrage `npm start`, et les mêmes variables que dans `.env` (avec `SITE_URL` = l'URL publique du site).
+
 ## Prochaines étapes
 
-1. Bot minimal pour un premier serveur partenaire de test : configuration du salon et de la fréquence, campagnes créées à la main, liens de suivi et comptage des clics par serveur.
+1. Tester le bot sur un premier serveur partenaire.
 2. Paiement des campagnes par les annonceurs (Stripe Checkout).
 3. Points Polpi et campagnes gratuites entre serveurs.
 4. Reversement automatique aux serveurs (Stripe Connect).

@@ -207,6 +207,7 @@ export const en: Dictionary = {
       ["Legal basis", "Your consent, given by ticking the form checkbox, which you can withdraw at any time."],
       ["Retention", "Until the service launches, then at most 12 months if you don't follow up, or until you ask for deletion."],
       ["Audience measurement", "The site uses Vercel Analytics to count visits anonymously, without cookies and without tracking anyone across sites."],
+      ["Ad clicks", "When you click an ad shown by the bot, we record the click, the server it came from and an anonymised, one-way fingerprint (computed from your IP address and browser, which are not stored) to count unique visitors. You are then redirected to the advertiser's site."],
       ["Hosting", "Data is stored with Railway Corporation (database) and the site is served by Vercel Inc."],
       ["Your rights", "You can request access to, correction or deletion of your data at any time by writing to {email}. You may also contact your data protection authority."],
     ],

@@ -1,0 +1,65 @@
+import pg from "pg";
+
+if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
+
+export const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 5,
+  ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
+});
+
+/**
+ * Ad network tables, shared with the website (which reads campaign_links/campaigns
+ * and writes clicks when someone follows a tracking link).
+ */
+export async function ensureSchema() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS guilds (
+      guild_id        TEXT PRIMARY KEY,
+      name            TEXT,
+      channel_id      TEXT,
+      frequency_hours INTEGER NOT NULL DEFAULT 24,
+      theme           TEXT NOT NULL DEFAULT 'other',
+      active          BOOLEAN NOT NULL DEFAULT false,
+      member_count    INTEGER,
+      last_post_at    TIMESTAMPTZ,
+      joined_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+      left_at         TIMESTAMPTZ
+    );
+    CREATE TABLE IF NOT EXISTS campaigns (
+      id           SERIAL PRIMARY KEY,
+      title        TEXT NOT NULL,
+      description  TEXT NOT NULL,
+      url          TEXT NOT NULL,
+      image_url    TEXT,
+      author       TEXT,
+      button_label TEXT,
+      theme        TEXT,
+      active       BOOLEAN NOT NULL DEFAULT true,
+      created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS campaign_links (
+      code        TEXT PRIMARY KEY,
+      campaign_id INTEGER NOT NULL REFERENCES campaigns(id),
+      guild_id    TEXT NOT NULL,
+      UNIQUE (campaign_id, guild_id)
+    );
+    CREATE TABLE IF NOT EXISTS posts (
+      id           SERIAL PRIMARY KEY,
+      campaign_id  INTEGER NOT NULL REFERENCES campaigns(id),
+      guild_id     TEXT NOT NULL,
+      channel_id   TEXT NOT NULL,
+      message_id   TEXT NOT NULL,
+      member_count INTEGER,
+      posted_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS clicks (
+      id         SERIAL PRIMARY KEY,
+      code       TEXT NOT NULL REFERENCES campaign_links(code),
+      visitor    TEXT NOT NULL,
+      clicked_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS posts_guild_idx ON posts (guild_id, campaign_id);
+    CREATE INDEX IF NOT EXISTS clicks_code_idx ON clicks (code);
+  `);
+}

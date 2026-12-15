@@ -205,6 +205,7 @@ export const fr = {
       ["Base légale", "Ton consentement, que tu donnes en cochant la case du formulaire et que tu peux retirer à tout moment."],
       ["Durée de conservation", "Jusqu'au lancement du service, puis au maximum 12 mois si tu n'y donnes pas suite, ou jusqu'à ta demande de suppression."],
       ["Mesure d'audience", "Le site utilise Vercel Analytics pour compter les visites de façon anonyme, sans cookies et sans suivi d'une personne d'un site à l'autre."],
+      ["Clics sur les annonces", "Quand tu cliques sur une annonce diffusée par le bot, nous enregistrons le clic, le serveur d'où il vient et une empreinte anonymisée et non réversible (calculée à partir de ton adresse IP et de ton navigateur, qui ne sont pas conservés), pour compter les visiteurs uniques. Tu es ensuite redirigé vers le site de l'annonceur."],
       ["Hébergement", "Les données sont stockées chez Railway Corporation (base de données) et le site est servi par Vercel Inc."],
       ["Tes droits", "Tu peux demander l'accès, la rectification ou la suppression de tes données à tout moment en écrivant à {email}. Tu peux aussi saisir la CNIL (cnil.fr)."],
     ],
