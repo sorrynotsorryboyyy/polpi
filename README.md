@@ -82,6 +82,7 @@ Pour les admins de chaque serveur (permission *Gérer le serveur*) :
 - `/pause` : met en pause ; `/pause reprendre:Vrai` relance.
 - `/points` : solde de points Polpi du serveur et derniers mouvements.
 - `/promouvoir points` : dépense des points pour diffuser une campagne du serveur (formulaire dans Discord) sur d'autres serveurs du même thème, après validation.
+- `/controle validation salon` : mode validation, chaque nouvelle campagne arrive dans ce salon (privé de préférence) avec les boutons Accepter / Refuser, et seules les campagnes acceptées sont affichées. `/controle automatique` revient au mode par défaut (tout est affiché sauf les campagnes refusées). `/controle campagnes` liste les campagnes disponibles et les choix du serveur, `/controle accepter|refuser numero` change d'avis.
 - `/langue` : langue du bot sur le serveur (français par défaut, ou anglais) : annonces, boutons, aide et réponses.
 - `/aide` : présentation du bot (aussi envoyée dans le salon système quand le bot rejoint un serveur).
 

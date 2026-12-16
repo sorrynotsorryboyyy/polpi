@@ -144,6 +144,19 @@ export async function ensureSchema() {
       decided_at  TIMESTAMPTZ,
       created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    -- Ad control: with a review channel, a server only shows the campaigns its admins accepted.
+    ALTER TABLE guilds ADD COLUMN IF NOT EXISTS review_channel_id TEXT;
+    -- One decision per server and campaign (pending, approved, rejected); a rejected campaign is never shown there.
+    CREATE TABLE IF NOT EXISTS guild_reviews (
+      guild_id    TEXT NOT NULL,
+      campaign_id INTEGER NOT NULL,
+      status      TEXT NOT NULL DEFAULT 'pending',
+      message_id  TEXT,
+      decided_by  TEXT,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+      decided_at  TIMESTAMPTZ,
+      PRIMARY KEY (guild_id, campaign_id)
+    );
     CREATE INDEX IF NOT EXISTS posts_guild_idx ON posts (guild_id, campaign_id);
     CREATE INDEX IF NOT EXISTS clicks_code_idx ON clicks (code);
   `);

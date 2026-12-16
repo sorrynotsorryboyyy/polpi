@@ -18,6 +18,7 @@ import { pointsCommand, promoteCommand, promoteSubmit } from "./promo.ts";
 import { MIN_PROMO_POINTS, grantWelcome, pendingPromos } from "./points.ts";
 import { isImageUrl } from "./image.ts";
 import { WATCH_CHOICES } from "./video.ts";
+import { campaignsFor, decideFromCommand, sendNewReviews, setReviewChannel } from "./review.ts";
 import {
   campaignStats,
   configureGuild,
@@ -104,6 +105,27 @@ export const publicCommands = [
     .addIntegerOption((o) =>
       o.setName("points").setDescription("Points à dépenser : 1 point = 1 affichage").setDescriptionLocalizations(en("Points to spend: 1 point = 1 post"))
         .setRequired(true).setMinValue(MIN_PROMO_POINTS).setMaxValue(1000)),
+  new SlashCommandBuilder()
+    .setName("controle")
+    .setDescription("Choisir quelles campagnes sont affichées sur ton serveur")
+    .setDescriptionLocalizations(en("Choose which campaigns are shown on your server"))
+    .setContexts(InteractionContextType.Guild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addSubcommand((s) =>
+      s.setName("validation").setDescription("Valider chaque campagne avant qu'elle soit affichée").setDescriptionLocalizations(en("Approve each campaign before it is shown"))
+        .addChannelOption((o) =>
+          o.setName("salon").setDescription("Salon privé où recevoir les campagnes à valider").setDescriptionLocalizations(en("Private channel where campaigns to approve are sent"))
+            .setRequired(true).addChannelTypes(ChannelType.GuildText)))
+    .addSubcommand((s) =>
+      s.setName("automatique").setDescription("Afficher les campagnes sans validation (sauf celles refusées)").setDescriptionLocalizations(en("Show campaigns without review (except refused ones)")))
+    .addSubcommand((s) =>
+      s.setName("campagnes").setDescription("Voir les campagnes disponibles et tes choix").setDescriptionLocalizations(en("See available campaigns and your choices")))
+    .addSubcommand((s) =>
+      s.setName("accepter").setDescription("Accepter une campagne").setDescriptionLocalizations(en("Accept a campaign"))
+        .addIntegerOption((o) => o.setName("numero").setDescription("Numéro de la campagne").setDescriptionLocalizations(en("Campaign number")).setRequired(true).setMinValue(1)))
+    .addSubcommand((s) =>
+      s.setName("refuser").setDescription("Refuser une campagne : elle ne sera plus affichée ici").setDescriptionLocalizations(en("Refuse a campaign: it will no longer be shown here"))
+        .addIntegerOption((o) => o.setName("numero").setDescription("Numéro de la campagne").setDescriptionLocalizations(en("Campaign number")).setRequired(true).setMinValue(1))),
   new SlashCommandBuilder()
     .setName("aide")
     .setDescription("Comment fonctionne Polpi")
@@ -240,6 +262,46 @@ async function language(i: ChatInputCommandInteraction<"cached">) {
   return ok(i, texts[lang].language.title, texts[lang].language.text);
 }
 
+async function control(i: ChatInputCommandInteraction<"cached">, lang: Lang) {
+  const t = texts[lang];
+  const guild = await getGuild(i.guildId);
+  if (!guild?.channel_id) return oops(i, t.notSetUp.title, t.notSetUp.text);
+  const sub = i.options.getSubcommand();
+
+  if (sub === "validation") {
+    const channel = i.options.getChannel("salon", true) as GuildTextBasedChannel;
+    const me = i.guild.members.me;
+    if (!me || !channel.permissionsFor(me).has([...NEEDED])) return oops(i, t.missingRights.title, t.missingRights.text(`${channel}`));
+    await setReviewChannel(i.guildId, channel.id);
+    await i.deferReply({ flags: MessageFlags.Ephemeral });
+    const sent = await sendNewReviews(i.client, { ...guild, review_channel_id: channel.id });
+    const embed = card(`🛡️ ${t.control.reviewOn}`, t.control.reviewOnText(`${channel}`, sent), "success");
+    if (channel.permissionsFor(i.guild.roles.everyone).has(PermissionFlagsBits.ViewChannel)) embed.setFooter({ text: t.control.reviewTip });
+    return i.editReply({ embeds: [embed] });
+  }
+
+  if (sub === "automatique") {
+    await setReviewChannel(i.guildId, null);
+    return send(i, card(`⚡ ${t.control.reviewOff}`, t.control.reviewOffText, "success"));
+  }
+
+  if (sub === "campagnes") {
+    const rows = await campaignsFor(guild);
+    const review = guild.review_channel_id !== null;
+    const lines = rows.map((c) => {
+      const status = c.status ?? (review ? "pending" : "none");
+      return `**n°${c.id}** · ${c.title.slice(0, 80)} · ${t.control.status[status]}`;
+    });
+    return send(i, card(`🛡️ ${t.control.listTitle}`,
+      [t.control.listMode(review), "", ...(lines.length ? lines : [t.control.listNone]), "", t.control.listHelp].join("\n").slice(0, 4000)));
+  }
+
+  const id = i.options.getInteger("numero", true);
+  const status = sub === "accepter" ? "approved" : "rejected";
+  if (!(await decideFromCommand(i.client, guild, id, status, i.user.id))) return oops(i, t.control.unknown(id));
+  return ok(i, t.control.done(id, status), t.control.doneText(status));
+}
+
 async function campaign(i: ChatInputCommandInteraction<"cached">) {
   if (!OWNER_ID || i.user.id !== OWNER_ID) return oops(i, "Commande réservée", "Cette commande est réservée à l'équipe Polpi.");
   const sub = i.options.getSubcommand();
@@ -331,6 +393,7 @@ export async function handleCommand(i: ChatInputCommandInteraction) {
     case "pause": return pause(i, lang);
     case "points": return pointsCommand(i, lang);
     case "promouvoir": return promoteCommand(i, lang);
+    case "controle": return control(i, lang);
     case "aide": return send(i, helpCard(lang));
   }
 }

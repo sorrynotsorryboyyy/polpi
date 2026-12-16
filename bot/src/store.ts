@@ -12,6 +12,7 @@ export type Guild = {
   active: boolean;
   member_count: number | null;
   last_post_at: Date | null;
+  review_channel_id: string | null;
 };
 
 export type Campaign = {
@@ -147,22 +148,26 @@ export async function setCampaignActive(id: number, active: boolean) {
  * The campaign to show next on a server: active, matching the server's theme (or open to all),
  * not past its post limit, and the one this server has shown the least, then the longest ago.
  */
-export async function nextCampaignFor(guild: Pick<Guild, "guild_id" | "theme">) {
+export async function nextCampaignFor(guild: Pick<Guild, "guild_id" | "theme" | "review_channel_id">) {
   return (await nextCampaignsFor(guild, 1))[0] ?? null;
 }
 
 /** The next campaigns for a server, best first (the caller may skip some, e.g. a Twitch channel that is offline). */
-export async function nextCampaignsFor(guild: Pick<Guild, "guild_id" | "theme">, limit = 5) {
+export async function nextCampaignsFor(guild: Pick<Guild, "guild_id" | "theme" | "review_channel_id">, limit = 5) {
+  // Never a campaign the server refused; with a review channel, only the ones it accepted.
   const { rows } = await pool.query<Campaign>(
     `SELECT c.* FROM campaigns c
      LEFT JOIN posts p ON p.campaign_id = c.id AND p.guild_id = $1
+     LEFT JOIN guild_reviews r ON r.campaign_id = c.id AND r.guild_id = $1
      WHERE c.active AND (c.theme IS NULL OR c.theme = $2)
+       AND (r.status IS NULL OR r.status <> 'rejected')
+       AND ($4::boolean = false OR r.status = 'approved')
        AND (c.source_guild_id IS NULL OR c.source_guild_id <> $1)
        AND (c.max_posts IS NULL OR (SELECT COUNT(*) FROM posts a WHERE a.campaign_id = c.id) < c.max_posts)
      GROUP BY c.id
      ORDER BY COUNT(p.id), MAX(p.posted_at) NULLS FIRST, random()
      LIMIT $3`,
-    [guild.guild_id, guild.theme, limit]
+    [guild.guild_id, guild.theme, limit, guild.review_channel_id !== null]
   );
   return rows;
 }
