@@ -15,4 +15,4 @@ export const getDictionary = (locale: Locale) => dictionaries[locale];
 export const localeNames: Record<Locale, string> = { fr: "Français", en: "English" };
 
 export const contactEmail =
-  process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contact@votre-domaine.com";
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contact@polpibot.com";

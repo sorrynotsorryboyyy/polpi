@@ -332,9 +332,9 @@ export const en: Dictionary = {
     back: "← Back to home",
     legalTitle: "Legal notice",
     legalBody: [
-      ["Publisher", "[Full name or company name] — [Legal status] — Registration no.: [to be completed] — Address: [to be completed]."],
+      ["Publisher", "Private individual: Léo (full name available on request) — Paris, France."],
       ["Contact", "Email: {email}"],
-      ["Publication director", "[Full name]"],
+      ["Publication director", "Léo (full name available on request)."],
       ["Hosting", "Website hosted by Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA. Data hosted by Railway Corporation."],
       ["Trademarks", "Polpi is not affiliated with Discord Inc. Discord is a registered trademark of Discord Inc."],
     ],

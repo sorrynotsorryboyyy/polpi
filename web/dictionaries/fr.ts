@@ -330,9 +330,9 @@ export const fr = {
     back: "← Retour à l'accueil",
     legalTitle: "Mentions légales",
     legalBody: [
-      ["Éditeur du site", "[Nom et prénom ou raison sociale] — [Statut, ex. micro-entreprise] — SIRET : [à compléter] — Adresse : [à compléter]."],
+      ["Éditeur du site", "Particulier : Léo (nom communiqué sur demande) — Paris, France."],
       ["Contact", "Email : {email}"],
-      ["Directeur de la publication", "[Nom et prénom]"],
+      ["Directeur de la publication", "Léo (nom communiqué sur demande)."],
       ["Hébergement", "Site hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis. Données hébergées par Railway Corporation."],
       ["Marques", "Polpi n'est pas affilié à Discord Inc. Discord est une marque déposée de Discord Inc."],
     ],
