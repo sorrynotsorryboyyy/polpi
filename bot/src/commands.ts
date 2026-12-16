@@ -17,6 +17,7 @@ import { promoMessage, requestMessage } from "./requests.ts";
 import { pointsCommand, promoteCommand, promoteSubmit } from "./promo.ts";
 import { MIN_PROMO_POINTS, grantWelcome, pendingPromos } from "./points.ts";
 import { isImageUrl } from "./image.ts";
+import { WATCH_CHOICES } from "./youtube.ts";
 import {
   campaignStats,
   configureGuild,
@@ -125,7 +126,9 @@ export const adminCommands = [
         .addStringOption((o) => o.setName("image").setDescription("Lien d'une image (https://…)").setMaxLength(500))
         .addStringOption((o) => o.setName("auteur").setDescription("Nom de l'annonceur affiché en haut").setMaxLength(100))
         .addStringOption((o) => o.setName("bouton").setDescription("Texte du bouton (par défaut : Découvrir)").setMaxLength(60))
-        .addStringOption((o) => o.setName("theme").setDescription("Thème ciblé (par défaut : tous)").addChoices(...themeChoices)))
+        .addStringOption((o) => o.setName("theme").setDescription("Thème ciblé (par défaut : tous)").addChoices(...themeChoices))
+        .addIntegerOption((o) => o.setName("duree").setDescription("Vidéo YouTube : secondes à regarder pour une vue qualifiée (par défaut : 30)")
+          .addChoices(...WATCH_CHOICES.map((s) => ({ name: `${s} secondes`, value: s })))))
     .addSubcommand((s) =>
       s.setName("apercu").setDescription("Voir une campagne telle qu'elle sera affichée (visible par toi seul)")
         .addIntegerOption((o) => o.setName("id").setDescription("Numéro de la campagne").setRequired(true)))
@@ -163,7 +166,9 @@ function statsCard(lang: Lang, title: string, rows: CampaignStats[], network: bo
       value:
         `📣 ${count(lang, r.posts, t.display)}` +
         (network ? ` ${t.on} ${count(lang, r.servers, t.server)}` : "") +
-        `\n👆 ${count(lang, r.clicks, t.click)} · ${count(lang, r.visitors, t.visitor)}`,
+        `\n👆 ${count(lang, r.clicks, t.click)} · ${count(lang, r.visitors, t.visitor)}` +
+        (r.min_watch_seconds ? `\n▶️ ${count(lang, r.qualified, t.qualified)} ${t.watch(r.min_watch_seconds, r.avg_watch)}` : "") +
+        (network && r.flagged ? `\n🚩 ${t.flagged(r.flagged)}` : ""),
       inline: true,
     });
   }
@@ -255,10 +260,14 @@ async function campaign(i: ChatInputCommandInteraction<"cached">) {
       author: i.options.getString("auteur")?.trim() || null,
       button_label: i.options.getString("bouton")?.trim() || null,
       theme: i.options.getString("theme"),
+      min_watch_seconds: i.options.getInteger("duree"),
     });
     // Show the result right away, as members will see it (with the real link instead of a tracking one).
     return i.reply({
-      content: `✅ Campagne **#${created.id}** créée (${themeLabel(created.theme)}). Voici l'aperçu, teste-la avec \`/publier\` :`,
+      content:
+        `✅ Campagne **#${created.id}** créée (${themeLabel(created.theme)}).` +
+        (created.video_id ? ` 🎬 Vidéo YouTube : une vue est qualifiée après **${created.min_watch_seconds} s** regardées sur Polpi.` : "") +
+        ` Voici l'aperçu, teste-la avec \`/publier\` :`,
       ...adMessage(created, created.url, "fr"),
       flags: MessageFlags.Ephemeral,
     });

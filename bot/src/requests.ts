@@ -10,6 +10,7 @@ import { adMessage } from "./ads.ts";
 import { asLang, texts } from "./i18n.ts";
 import { themeLabel } from "./themes.ts";
 import { card } from "./ui.ts";
+import { videoFields } from "./youtube.ts";
 import {
   approveRequest,
   markRequestNotified,
@@ -51,7 +52,7 @@ export function requestMessage(request: CampaignRequest) {
     { name: "Thème ciblé", value: themeLabel(request.theme), inline: true },
   );
   const preview = adMessage(
-    { ...request, id: 0, author: request.name, button_label: null, active: true, max_posts: FREE_MAX_POSTS },
+    { ...request, id: 0, author: request.name, button_label: null, active: true, max_posts: FREE_MAX_POSTS, ...videoFields(request.url) },
     request.url,
     asLang(request.lang),
   );
@@ -66,7 +67,7 @@ export function promoMessage(request: PromoRequest) {
     { name: "Thème ciblé", value: themeLabel(request.theme), inline: true },
   );
   const preview = adMessage(
-    { ...request, id: 0, author: request.guild_name ?? null, button_label: null, active: true, max_posts: request.points },
+    { ...request, id: 0, author: request.guild_name ?? null, button_label: null, active: true, max_posts: request.points, ...videoFields(request.url) },
     request.url,
     asLang(request.lang),
   );

@@ -11,6 +11,7 @@ import {
 import { COLORS, ICON_URL, PUBLIC_URL } from "./ui.ts";
 import { asLang, texts, type Lang } from "./i18n.ts";
 import { earnForPost } from "./points.ts";
+import { thumbnail } from "./youtube.ts";
 import { dueGuilds, nextCampaignFor, recordPost, touchGuild, trackingCode, type Campaign, type Guild } from "./store.ts";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
@@ -36,10 +37,16 @@ export function adMessage(campaign: Campaign, link: string, lang: Lang) {
     .setFooter({ text: text.sponsored, iconURL: ICON_URL })
     .setTimestamp();
   if (campaign.author) embed.setAuthor({ name: campaign.author, url: link });
-  if (campaign.image_url) embed.setImage(campaign.image_url);
+  // A video campaign without its own image shows the video's thumbnail.
+  const image = campaign.image_url ?? (campaign.video_id ? thumbnail(campaign.video_id) : null);
+  if (image) embed.setImage(image);
 
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(campaign.button_label || text.button).setEmoji("👉").setURL(link),
+    new ButtonBuilder()
+      .setStyle(ButtonStyle.Link)
+      .setLabel(campaign.button_label || (campaign.video_id ? text.watch : text.button))
+      .setEmoji(campaign.video_id ? "▶️" : "👉")
+      .setURL(link),
     new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(text.about).setEmoji("🐙").setURL(`${PUBLIC_URL}/${lang}#advertisers`),
   );
   return { embeds: [embed], components: [row] };
@@ -66,8 +73,10 @@ export async function postNextAd(client: Client, guild: Guild, { auto = false } 
   if (!me || !textChannel.permissionsFor(me).has([...NEEDED])) return { ok: false, reason: "no-permission" };
 
   const code = await trackingCode(campaign.id, guild.guild_id);
-  const url = `${SITE_URL}/c/${code}`;
-  const message = await textChannel.send(adMessage(campaign, url, asLang(guild.lang)));
+  const lang = asLang(guild.lang);
+  // A video is watched on Polpi's own page, which measures the time really watched; other links redirect.
+  const url = campaign.video_id ? `${SITE_URL}/${lang}/w/${code}` : `${SITE_URL}/c/${code}`;
+  const message = await textChannel.send(adMessage(campaign, url, lang));
 
   const postId = await recordPost(campaign.id, guild.guild_id, textChannel.id, message.id, textChannel.guild.memberCount ?? null);
   if (auto) await earnForPost(guild.guild_id, postId);

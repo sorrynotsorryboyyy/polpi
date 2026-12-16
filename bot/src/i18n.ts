@@ -7,7 +7,7 @@ export const LANGS: { value: Lang; label: string }[] = [
 export const asLang = (v: string | null | undefined): Lang => (v === "en" ? "en" : "fr");
 
 const fr = {
-  ad: { sponsored: "Sponsorisé · diffusé par Polpi", button: "Découvrir", about: "Diffuser ma pub" },
+  ad: { sponsored: "Sponsorisé · diffusé par Polpi", button: "Découvrir", watch: "Regarder la vidéo", about: "Diffuser ma pub" },
   help: {
     title: "Salut, moi c'est Polpi 🐙",
     intro:
@@ -56,6 +56,9 @@ const fr = {
     click: ["clic", "clics"],
     server: ["serveur", "serveurs"],
     visitor: ["visiteur unique", "visiteurs uniques"],
+    qualified: ["vue qualifiée", "vues qualifiées"],
+    watch: (min: number, avg: number) => `(≥ ${min} s) · ${avg} s regardées en moyenne`,
+    flagged: (n: number) => `${n} vue(s) suspecte(s) écartée(s)`,
     on: "sur",
   },
   points: {
@@ -95,7 +98,7 @@ const fr = {
 type Dict = typeof fr;
 
 const en: Dict = {
-  ad: { sponsored: "Sponsored · delivered by Polpi", button: "Learn more", about: "Advertise here" },
+  ad: { sponsored: "Sponsored · delivered by Polpi", button: "Learn more", watch: "Watch the video", about: "Advertise here" },
   help: {
     title: "Hi, I'm Polpi 🐙",
     intro:
@@ -144,6 +147,9 @@ const en: Dict = {
     click: ["click", "clicks"],
     server: ["server", "servers"],
     visitor: ["unique visitor", "unique visitors"],
+    qualified: ["qualified view", "qualified views"],
+    watch: (min: number, avg: number) => `(≥ ${min} s) · ${avg} s watched on average`,
+    flagged: (n: number) => `${n} suspicious view(s) set aside`,
     on: "on",
   },
   points: {

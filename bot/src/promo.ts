@@ -12,6 +12,7 @@ import { count, texts, type Lang } from "./i18n.ts";
 import { isImageUrl } from "./image.ts";
 import { card } from "./ui.ts";
 import { getGuild } from "./store.ts";
+import { videoFields } from "./youtube.ts";
 import {
   DAILY_POINTS_CAP,
   MIN_PROMO_POINTS,
@@ -107,7 +108,7 @@ export async function promoteSubmit(i: ModalSubmitInteraction<"cached">, lang: L
 
   // Show the ad as other servers will see it.
   const preview = adMessage(
-    { ...request, id: 0, author: i.guild.name, button_label: null, active: true, max_posts: points },
+    { ...request, id: 0, author: i.guild.name, button_label: null, active: true, max_posts: points, ...videoFields(url) },
     url,
     lang,
   );

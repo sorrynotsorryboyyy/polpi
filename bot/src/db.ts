@@ -87,6 +87,30 @@ export async function ensureSchema() {
     ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS request_id INTEGER;
     -- Server running its own campaign with points: never shown on that server.
     ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS source_guild_id TEXT;
+    -- YouTube campaigns: watched on the site (/<lang>/w/<code>), a view counts after min_watch_seconds.
+    ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS video_id TEXT;
+    ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS min_watch_seconds INTEGER;
+    -- Campaigns created before video support: detect their YouTube links once.
+    UPDATE campaigns
+       SET video_id = substring(url from '(?:youtube\\.com/(?:watch\\?(?:[^#]*&)?v=|shorts/|live/|embed/)|youtu\\.be/)([A-Za-z0-9_-]{11})'),
+           min_watch_seconds = 30
+     WHERE video_id IS NULL AND min_watch_seconds IS NULL
+       AND url ~* '^https?://(www\\.|m\\.)?(youtube\\.com|youtu\\.be)/';
+    -- One row per visit of the watch page; also created by the site.
+    CREATE TABLE IF NOT EXISTS watch_sessions (
+      id            TEXT PRIMARY KEY,
+      code          TEXT NOT NULL,
+      campaign_id   INTEGER NOT NULL,
+      visitor       TEXT NOT NULL,
+      ip_hash       TEXT NOT NULL,
+      started_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+      last_beat_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+      last_position REAL,
+      watched       REAL NOT NULL DEFAULT 0,
+      qualified_at  TIMESTAMPTZ,
+      flag          TEXT
+    );
+    CREATE INDEX IF NOT EXISTS watch_sessions_campaign_idx ON watch_sessions (campaign_id, visitor);
 
     -- Polpi points: one row per movement, the balance is the sum.
     CREATE TABLE IF NOT EXISTS point_events (

@@ -65,7 +65,21 @@ export async function db() {
         notified_at TIMESTAMPTZ,
         decided_at  TIMESTAMPTZ,
         created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-      );`
+      );
+      CREATE TABLE IF NOT EXISTS watch_sessions (
+        id            TEXT PRIMARY KEY,
+        code          TEXT NOT NULL,
+        campaign_id   INTEGER NOT NULL,
+        visitor       TEXT NOT NULL,
+        ip_hash       TEXT NOT NULL,
+        started_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+        last_beat_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+        last_position REAL,
+        watched       REAL NOT NULL DEFAULT 0,
+        qualified_at  TIMESTAMPTZ,
+        flag          TEXT
+      );
+      CREATE INDEX IF NOT EXISTS watch_sessions_campaign_idx ON watch_sessions (campaign_id, visitor);`
     )
     .then(() => undefined)
     .catch((err) => {

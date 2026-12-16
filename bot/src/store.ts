@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { pool } from "./db.ts";
+import { videoFields } from "./youtube.ts";
 
 export type Guild = {
   guild_id: string;
@@ -25,6 +26,10 @@ export type Campaign = {
   active: boolean;
   /** Stops showing after this many posts (free campaigns); null = no limit. */
   max_posts: number | null;
+  /** YouTube video watched on the site; null for a plain link campaign. */
+  video_id: string | null;
+  /** Seconds of the video a visitor must watch for a qualified view. */
+  min_watch_seconds: number | null;
 };
 
 export type CampaignRequest = {
@@ -98,13 +103,18 @@ export async function touchGuild(guildId: string) {
 
 // ---- Campaigns ----
 
-type NewCampaign = Omit<Campaign, "id" | "active" | "max_posts"> & { max_posts?: number | null; request_id?: number | null };
+type NewCampaign = Omit<Campaign, "id" | "active" | "max_posts" | "video_id" | "min_watch_seconds"> & {
+  max_posts?: number | null;
+  request_id?: number | null;
+  min_watch_seconds?: number | null;
+};
 
 export async function createCampaign(c: NewCampaign) {
   const { rows } = await pool.query<Campaign>(
-    `INSERT INTO campaigns (title, description, url, image_url, author, button_label, theme, max_posts, request_id)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
-    [c.title, c.description, c.url, c.image_url, c.author, c.button_label, c.theme, c.max_posts ?? null, c.request_id ?? null]
+    `INSERT INTO campaigns (title, description, url, image_url, author, button_label, theme, max_posts, request_id, video_id, min_watch_seconds)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+    [c.title, c.description, c.url, c.image_url, c.author, c.button_label, c.theme, c.max_posts ?? null, c.request_id ?? null,
+     ...Object.values(videoFields(c.url, c.min_watch_seconds))]
   );
   return rows[0];
 }
@@ -194,9 +204,10 @@ export async function approveRequest(id: number, maxPosts: number) {
       return null;
     }
     const { rows: created } = await client.query<Campaign>(
-      `INSERT INTO campaigns (title, description, url, image_url, author, theme, max_posts, request_id)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
-      [request.title, request.description, request.url, request.image_url, request.name, request.theme, maxPosts, request.id]
+      `INSERT INTO campaigns (title, description, url, image_url, author, theme, max_posts, request_id, video_id, min_watch_seconds)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
+      [request.title, request.description, request.url, request.image_url, request.name, request.theme, maxPosts, request.id,
+       ...Object.values(videoFields(request.url))]
     );
     await client.query(`UPDATE campaign_requests SET campaign_id = $2 WHERE id = $1`, [id, created[0].id]);
     await client.query("COMMIT");
@@ -251,7 +262,18 @@ export async function recordPost(campaignId: number, guildId: string, channelId:
 
 // ---- Stats ----
 
-export type CampaignStats = { title: string; posts: number; clicks: number; visitors: number; servers: number };
+export type CampaignStats = {
+  title: string;
+  posts: number;
+  clicks: number;
+  visitors: number;
+  servers: number;
+  /** Video campaigns only (null otherwise): qualified views, average seconds watched, views set aside as suspicious. */
+  min_watch_seconds: number | null;
+  qualified: number;
+  avg_watch: number;
+  flagged: number;
+};
 
 /** Per-campaign results, for one server or (guildId = null) across the network. */
 export async function campaignStats(opts: { guildId?: string | null; campaignId?: number | null }) {
@@ -262,7 +284,15 @@ export async function campaignStats(opts: { guildId?: string | null; campaignId?
        (SELECT COUNT(*) FROM clicks k JOIN campaign_links l ON l.code = k.code
           WHERE l.campaign_id = c.id AND ($1::text IS NULL OR l.guild_id = $1))::int AS clicks,
        (SELECT COUNT(DISTINCT k.visitor) FROM clicks k JOIN campaign_links l ON l.code = k.code
-          WHERE l.campaign_id = c.id AND ($1::text IS NULL OR l.guild_id = $1))::int AS visitors
+          WHERE l.campaign_id = c.id AND ($1::text IS NULL OR l.guild_id = $1))::int AS visitors,
+       c.min_watch_seconds,
+       (SELECT COUNT(*) FROM watch_sessions w JOIN campaign_links l ON l.code = w.code
+          WHERE w.campaign_id = c.id AND w.qualified_at IS NOT NULL AND w.flag IS NULL
+            AND ($1::text IS NULL OR l.guild_id = $1))::int AS qualified,
+       (SELECT COALESCE(ROUND(AVG(w.watched)), 0) FROM watch_sessions w JOIN campaign_links l ON l.code = w.code
+          WHERE w.campaign_id = c.id AND w.watched > 0 AND ($1::text IS NULL OR l.guild_id = $1))::int AS avg_watch,
+       (SELECT COUNT(*) FROM watch_sessions w JOIN campaign_links l ON l.code = w.code
+          WHERE w.campaign_id = c.id AND w.flag IS NOT NULL AND ($1::text IS NULL OR l.guild_id = $1))::int AS flagged
      FROM campaigns c
      WHERE ($2::int IS NULL OR c.id = $2)
        AND ($1::text IS NULL OR EXISTS (SELECT 1 FROM posts p WHERE p.campaign_id = c.id AND p.guild_id = $1))
