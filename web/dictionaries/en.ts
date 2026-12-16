@@ -63,7 +63,7 @@ export const en: Dictionary = {
   themes: {
     title: "For every community",
     subtitle: "Each campaign is only shown to servers in its niche.",
-    list: ["Gaming", "Minecraft", "Development", "Sports", "Music", "Art & design", "Anime & manga", "Study", "Crypto & finance", "Roleplay", "Tech", "Languages", "Content creators", "And many more…"],
+    list: ["Gaming", "Minecraft", "Development", "Sports", "Music", "Art & design", "Anime & manga", "Study", "Crypto & finance", "Roleplay", "Politics", "Tech", "Languages", "Content creators", "And many more…"],
   },
   features: {
     title: "Why Polpi",
@@ -145,6 +145,7 @@ export const en: Dictionary = {
       { value: "study", label: "Study" },
       { value: "finance", label: "Crypto & finance" },
       { value: "roleplay", label: "Roleplay" },
+      { value: "politics", label: "Politics & news" },
       { value: "creator", label: "Content creator" },
       { value: "other", label: "Other" },
     ],

@@ -12,6 +12,7 @@ export const THEMES = [
   { value: "study", fr: "Études", en: "Study" },
   { value: "finance", fr: "Crypto & finance", en: "Crypto & finance" },
   { value: "roleplay", fr: "Roleplay", en: "Roleplay" },
+  { value: "politics", fr: "Politique & actualité", en: "Politics & news" },
   { value: "creator", fr: "Créateur de contenu", en: "Content creator" },
   { value: "other", fr: "Autre", en: "Other" },
 ] as const;

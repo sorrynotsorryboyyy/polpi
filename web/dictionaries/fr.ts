@@ -61,7 +61,7 @@ export const fr = {
   themes: {
     title: "Pour toutes les communautés",
     subtitle: "Chaque campagne n'est montrée qu'aux serveurs de son thème.",
-    list: ["Gaming", "Minecraft", "Développement", "Sport", "Musique", "Art & design", "Anime & manga", "Études", "Crypto & finance", "Roleplay", "Tech", "Langues", "Créateurs de contenu", "Et bien d'autres…"],
+    list: ["Gaming", "Minecraft", "Développement", "Sport", "Musique", "Art & design", "Anime & manga", "Études", "Crypto & finance", "Roleplay", "Politique", "Tech", "Langues", "Créateurs de contenu", "Et bien d'autres…"],
   },
   features: {
     title: "Pourquoi Polpi",
@@ -143,6 +143,7 @@ export const fr = {
       { value: "study", label: "Études" },
       { value: "finance", label: "Crypto & finance" },
       { value: "roleplay", label: "Roleplay" },
+      { value: "politics", label: "Politique & actualité" },
       { value: "creator", label: "Créateur de contenu" },
       { value: "other", label: "Autre" },
     ],
