@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { pool } from "./db.ts";
-import { videoFields } from "./youtube.ts";
+import { videoFields } from "./video.ts";
 
 export type Guild = {
   guild_id: string;
@@ -30,6 +30,8 @@ export type Campaign = {
   video_id: string | null;
   /** Seconds of the video a visitor must watch for a qualified view. */
   min_watch_seconds: number | null;
+  /** "youtube" or "twitch" for a video campaign (null: YouTube, or not a video). */
+  platform: string | null;
 };
 
 export type CampaignRequest = {
@@ -103,7 +105,7 @@ export async function touchGuild(guildId: string) {
 
 // ---- Campaigns ----
 
-type NewCampaign = Omit<Campaign, "id" | "active" | "max_posts" | "video_id" | "min_watch_seconds"> & {
+type NewCampaign = Omit<Campaign, "id" | "active" | "max_posts" | "video_id" | "min_watch_seconds" | "platform"> & {
   max_posts?: number | null;
   request_id?: number | null;
   min_watch_seconds?: number | null;
@@ -111,8 +113,8 @@ type NewCampaign = Omit<Campaign, "id" | "active" | "max_posts" | "video_id" | "
 
 export async function createCampaign(c: NewCampaign) {
   const { rows } = await pool.query<Campaign>(
-    `INSERT INTO campaigns (title, description, url, image_url, author, button_label, theme, max_posts, request_id, video_id, min_watch_seconds)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+    `INSERT INTO campaigns (title, description, url, image_url, author, button_label, theme, max_posts, request_id, video_id, min_watch_seconds, platform)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
     [c.title, c.description, c.url, c.image_url, c.author, c.button_label, c.theme, c.max_posts ?? null, c.request_id ?? null,
      ...Object.values(videoFields(c.url, c.min_watch_seconds))]
   );
@@ -144,6 +146,11 @@ export async function setCampaignActive(id: number, active: boolean) {
  * not past its post limit, and the one this server has shown the least, then the longest ago.
  */
 export async function nextCampaignFor(guild: Pick<Guild, "guild_id" | "theme">) {
+  return (await nextCampaignsFor(guild, 1))[0] ?? null;
+}
+
+/** The next campaigns for a server, best first (the caller may skip some, e.g. a Twitch channel that is offline). */
+export async function nextCampaignsFor(guild: Pick<Guild, "guild_id" | "theme">, limit = 5) {
   const { rows } = await pool.query<Campaign>(
     `SELECT c.* FROM campaigns c
      LEFT JOIN posts p ON p.campaign_id = c.id AND p.guild_id = $1
@@ -152,10 +159,10 @@ export async function nextCampaignFor(guild: Pick<Guild, "guild_id" | "theme">) 
        AND (c.max_posts IS NULL OR (SELECT COUNT(*) FROM posts a WHERE a.campaign_id = c.id) < c.max_posts)
      GROUP BY c.id
      ORDER BY COUNT(p.id), MAX(p.posted_at) NULLS FIRST, random()
-     LIMIT 1`,
-    [guild.guild_id, guild.theme]
+     LIMIT $3`,
+    [guild.guild_id, guild.theme, limit]
   );
-  return rows[0] ?? null;
+  return rows;
 }
 
 // ---- Free campaign requests (sent from the website) ----
@@ -204,8 +211,8 @@ export async function approveRequest(id: number, maxPosts: number) {
       return null;
     }
     const { rows: created } = await client.query<Campaign>(
-      `INSERT INTO campaigns (title, description, url, image_url, author, theme, max_posts, request_id, video_id, min_watch_seconds)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
+      `INSERT INTO campaigns (title, description, url, image_url, author, theme, max_posts, request_id, video_id, min_watch_seconds, platform)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
       [request.title, request.description, request.url, request.image_url, request.name, request.theme, maxPosts, request.id,
        ...Object.values(videoFields(request.url))]
     );

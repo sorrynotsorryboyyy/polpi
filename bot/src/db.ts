@@ -90,6 +90,8 @@ export async function ensureSchema() {
     -- YouTube campaigns: watched on the site (/<lang>/w/<code>), a view counts after min_watch_seconds.
     ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS video_id TEXT;
     ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS min_watch_seconds INTEGER;
+    -- 'youtube' or 'twitch' (null on YouTube campaigns created before Twitch support).
+    ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS platform TEXT;
     -- Campaigns created before video support: detect their YouTube links once.
     UPDATE campaigns
        SET video_id = substring(url from '(?:youtube\\.com/(?:watch\\?(?:[^#]*&)?v=|shorts/|live/|embed/)|youtu\\.be/)([A-Za-z0-9_-]{11})'),

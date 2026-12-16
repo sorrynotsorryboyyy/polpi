@@ -110,11 +110,12 @@ Variables du service : `DISCORD_TOKEN`, `OWNER_ID`, `ADMIN_GUILD_ID`, `DATABASE_
 
 N'oublie pas d'arrêter le bot lancé sur ton ordinateur : deux bots avec le même jeton publieraient en double.
 
-### Vidéos YouTube : vues qualifiées
+### Vidéos YouTube et Twitch : vues qualifiées
 
-Une campagne dont le lien est une vidéo YouTube (watch, youtu.be, shorts, live) devient automatiquement une campagne vidéo :
+Une campagne dont le lien est une vidéo YouTube (watch, youtu.be, shorts, live), une chaîne Twitch (`twitch.tv/<chaîne>`, le live) ou une rediffusion Twitch (`twitch.tv/videos/<id>`) devient automatiquement une campagne vidéo :
 
-- Le bouton de la pub devient « ▶️ Regarder la vidéo » et mène à `polpibot.com/<langue>/w/<code>`, une page Polpi avec le lecteur YouTube officiel. Sans image, la miniature de la vidéo est affichée.
+- Le bouton de la pub devient « ▶️ Regarder la vidéo » (ou « 🔴 Regarder le live ») et mène à `polpibot.com/<langue>/w/<code>`, une page Polpi avec le lecteur officiel YouTube ou Twitch. Sans image, la miniature de la vidéo (ou l'aperçu du live) est affichée.
+- **Twitch** : un live n'a pas de position fiable, la page compte donc les secondes de lecture et le serveur les plafonne par son horloge. Le lecteur Twitch ne fonctionne que sur les domaines déclarés (`parent` = le domaine de la page). Si `TWITCH_CLIENT_ID` et `TWITCH_CLIENT_SECRET` sont définis sur le bot (application gratuite sur dev.twitch.tv), une campagne live n'est publiée que pendant que la chaîne est en live ; sinon, elle est publiée quand même et la page indique que le live est terminé. Polpi ne promet pas que ces vues comptent dans le compteur de Twitch.
 - Une **vue qualifiée** = au moins `min_watch_seconds` secondes réellement regardées (30 par défaut, `/campagne creer … duree:` pour 10, 20, 30 ou 60). Rien n'est bloqué ni récompensé : on mesure seulement (règles YouTube sur l'engagement factice).
 - **Mesure** : après le clic sur lecture, la page envoie un battement toutes les 5 s (position de la vidéo, page visible ou non). Le serveur ne crédite que `min(temps réel écoulé côté serveur, avancée de la vidéo)` : pas de temps compté si l'onglet est caché ou le lecteur hors de l'écran, ni pour un saut en avant, ni pour des battements envoyés en rafale.
 - **Anti-robot** : Cloudflare Turnstile au lancement de la vidéo (`NEXT_PUBLIC_TURNSTILE_SITE_KEY` et `TURNSTILE_SECRET_KEY` sur Vercel ; sans clé secrète, la vérification est désactivée), robots et navigateurs automatisés refusés.

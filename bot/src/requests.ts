@@ -10,7 +10,7 @@ import { adMessage } from "./ads.ts";
 import { asLang, texts } from "./i18n.ts";
 import { themeLabel } from "./themes.ts";
 import { card } from "./ui.ts";
-import { videoFields } from "./youtube.ts";
+import { videoFields } from "./video.ts";
 import {
   approveRequest,
   markRequestNotified,

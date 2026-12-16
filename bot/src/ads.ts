@@ -11,8 +11,9 @@ import {
 import { COLORS, ICON_URL, PUBLIC_URL } from "./ui.ts";
 import { asLang, texts, type Lang } from "./i18n.ts";
 import { earnForPost } from "./points.ts";
-import { thumbnail } from "./youtube.ts";
-import { dueGuilds, nextCampaignFor, recordPost, touchGuild, trackingCode, type Campaign, type Guild } from "./store.ts";
+import { thumbnail, twitchChannel } from "./video.ts";
+import { isLive } from "./twitch.ts";
+import { dueGuilds, nextCampaignsFor, recordPost, touchGuild, trackingCode, type Campaign, type Guild } from "./store.ts";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 
@@ -38,14 +39,14 @@ export function adMessage(campaign: Campaign, link: string, lang: Lang) {
     .setTimestamp();
   if (campaign.author) embed.setAuthor({ name: campaign.author, url: link });
   // A video campaign without its own image shows the video's thumbnail.
-  const image = campaign.image_url ?? (campaign.video_id ? thumbnail(campaign.video_id) : null);
+  const image = campaign.image_url ?? thumbnail(campaign);
   if (image) embed.setImage(image);
 
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
       .setStyle(ButtonStyle.Link)
-      .setLabel(campaign.button_label || (campaign.video_id ? text.watch : text.button))
-      .setEmoji(campaign.video_id ? "▶️" : "👉")
+      .setLabel(campaign.button_label || (twitchChannel(campaign) ? text.live : campaign.video_id ? text.watch : text.button))
+      .setEmoji(twitchChannel(campaign) ? "🔴" : campaign.video_id ? "▶️" : "👉")
       .setURL(link),
     new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(text.about).setEmoji("🐙").setURL(`${PUBLIC_URL}/${lang}#advertisers`),
   );
@@ -61,7 +62,14 @@ export type PostResult =
  * Automatic posts earn the server Polpi points; /publier (auto = false) is a test and earns none.
  */
 export async function postNextAd(client: Client, guild: Guild, { auto = false } = {}): Promise<PostResult> {
-  const campaign = await nextCampaignFor(guild);
+  // A Twitch live campaign is only shown while the channel is live.
+  let campaign: Campaign | null = null;
+  for (const candidate of await nextCampaignsFor(guild)) {
+    const channel = twitchChannel(candidate);
+    if (channel && !(await isLive(channel))) continue;
+    campaign = candidate;
+    break;
+  }
   if (!campaign) return { ok: false, reason: "no-campaign" };
 
   const channel = guild.channel_id ? await client.channels.fetch(guild.channel_id).catch(() => null) : null;

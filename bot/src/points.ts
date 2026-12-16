@@ -1,6 +1,6 @@
 import { pool } from "./db.ts";
 import type { Campaign } from "./store.ts";
-import { videoFields } from "./youtube.ts";
+import { videoFields } from "./video.ts";
 
 /** Offered once, at a server's first /setup, so it can try /promouvoir right away. */
 export const WELCOME_POINTS = 20;
@@ -148,8 +148,8 @@ export async function approvePromo(id: number) {
       [request.guild_id]
     );
     const { rows: created } = await client.query<Campaign>(
-      `INSERT INTO campaigns (title, description, url, image_url, author, theme, max_posts, source_guild_id, video_id, min_watch_seconds)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
+      `INSERT INTO campaigns (title, description, url, image_url, author, theme, max_posts, source_guild_id, video_id, min_watch_seconds, platform)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
       [request.title, request.description, request.url, request.image_url, guild[0]?.name ?? null, request.theme, request.points, request.guild_id,
        ...Object.values(videoFields(request.url))]
     );

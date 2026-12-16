@@ -7,7 +7,7 @@ export const LANGS: { value: Lang; label: string }[] = [
 export const asLang = (v: string | null | undefined): Lang => (v === "en" ? "en" : "fr");
 
 const fr = {
-  ad: { sponsored: "Sponsorisé · diffusé par Polpi", button: "Découvrir", watch: "Regarder la vidéo", about: "Diffuser ma pub" },
+  ad: { sponsored: "Sponsorisé · diffusé par Polpi", button: "Découvrir", watch: "Regarder la vidéo", live: "Regarder le live", about: "Diffuser ma pub" },
   help: {
     title: "Salut, moi c'est Polpi 🐙",
     intro:
@@ -98,7 +98,7 @@ const fr = {
 type Dict = typeof fr;
 
 const en: Dict = {
-  ad: { sponsored: "Sponsored · delivered by Polpi", button: "Learn more", watch: "Watch the video", about: "Advertise here" },
+  ad: { sponsored: "Sponsored · delivered by Polpi", button: "Learn more", watch: "Watch the video", live: "Watch the stream", about: "Advertise here" },
   help: {
     title: "Hi, I'm Polpi 🐙",
     intro:

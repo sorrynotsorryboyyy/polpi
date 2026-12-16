@@ -20,6 +20,7 @@ export type WatchCampaign = {
   url: string;
   video_id: string;
   min_watch_seconds: number;
+  platform: "youtube" | "twitch";
 };
 
 /** The video campaign behind a tracking code, or null (unknown code or not a video). */
@@ -28,7 +29,8 @@ export async function videoCampaign(code: string): Promise<WatchCampaign | null>
   const pool = await db();
   try {
     const { rows } = await pool.query<WatchCampaign>(
-      `SELECT c.id AS campaign_id, c.title, c.description, c.author, c.url, c.video_id, c.min_watch_seconds
+      `SELECT c.id AS campaign_id, c.title, c.description, c.author, c.url, c.video_id, c.min_watch_seconds,
+              COALESCE(c.platform, 'youtube') AS platform
        FROM campaign_links l JOIN campaigns c ON c.id = l.campaign_id
        WHERE l.code = $1 AND c.video_id IS NOT NULL`,
       [code]

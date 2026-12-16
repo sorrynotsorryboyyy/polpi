@@ -12,7 +12,7 @@ import { count, texts, type Lang } from "./i18n.ts";
 import { isImageUrl } from "./image.ts";
 import { card } from "./ui.ts";
 import { getGuild } from "./store.ts";
-import { videoFields } from "./youtube.ts";
+import { videoFields } from "./video.ts";
 import {
   DAILY_POINTS_CAP,
   MIN_PROMO_POINTS,

@@ -17,7 +17,7 @@ import { promoMessage, requestMessage } from "./requests.ts";
 import { pointsCommand, promoteCommand, promoteSubmit } from "./promo.ts";
 import { MIN_PROMO_POINTS, grantWelcome, pendingPromos } from "./points.ts";
 import { isImageUrl } from "./image.ts";
-import { WATCH_CHOICES } from "./youtube.ts";
+import { WATCH_CHOICES } from "./video.ts";
 import {
   campaignStats,
   configureGuild,
@@ -127,7 +127,7 @@ export const adminCommands = [
         .addStringOption((o) => o.setName("auteur").setDescription("Nom de l'annonceur affiché en haut").setMaxLength(100))
         .addStringOption((o) => o.setName("bouton").setDescription("Texte du bouton (par défaut : Découvrir)").setMaxLength(60))
         .addStringOption((o) => o.setName("theme").setDescription("Thème ciblé (par défaut : tous)").addChoices(...themeChoices))
-        .addIntegerOption((o) => o.setName("duree").setDescription("Vidéo YouTube : secondes à regarder pour une vue qualifiée (par défaut : 30)")
+        .addIntegerOption((o) => o.setName("duree").setDescription("Vidéo YouTube ou Twitch : secondes à regarder pour une vue qualifiée (par défaut : 30)")
           .addChoices(...WATCH_CHOICES.map((s) => ({ name: `${s} secondes`, value: s })))))
     .addSubcommand((s) =>
       s.setName("apercu").setDescription("Voir une campagne telle qu'elle sera affichée (visible par toi seul)")
@@ -266,7 +266,7 @@ async function campaign(i: ChatInputCommandInteraction<"cached">) {
     return i.reply({
       content:
         `✅ Campagne **#${created.id}** créée (${themeLabel(created.theme)}).` +
-        (created.video_id ? ` 🎬 Vidéo YouTube : une vue est qualifiée après **${created.min_watch_seconds} s** regardées sur Polpi.` : "") +
+        (created.video_id ? ` 🎬 Vidéo ${created.platform === "twitch" ? "Twitch" : "YouTube"} : une vue est qualifiée après **${created.min_watch_seconds} s** regardées sur Polpi.` : "") +
         ` Voici l'aperçu, teste-la avec \`/publier\` :`,
       ...adMessage(created, created.url, "fr"),
       flags: MessageFlags.Ephemeral,

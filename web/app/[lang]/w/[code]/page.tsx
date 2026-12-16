@@ -14,7 +14,7 @@ import { WatchPlayer } from "@/components/WatchPlayer";
 // A sponsored video page is reached from a Discord ad, never from search engines.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-/** /<lang>/w/<code>: a YouTube campaign, watched here so the time really watched can be measured. */
+/** /<lang>/w/<code>: a YouTube or Twitch campaign, watched here so the time really watched can be measured. */
 export default async function WatchPage({ params }: PageProps<"/[lang]/w/[code]">) {
   const value = await rootLang();
   const locale: Locale = hasLocale(value) ? value : defaultLocale;
@@ -61,7 +61,7 @@ async function Watch({ params, locale }: { params: PageProps<"/[lang]/w/[code]">
         </p>
       )}
       <div className="mt-4">
-        <WatchPlayer code={code} videoId={campaign.video_id} min={campaign.min_watch_seconds} url={campaign.url} t={t} />
+        <WatchPlayer code={code} platform={campaign.platform} videoId={campaign.video_id} min={campaign.min_watch_seconds} url={campaign.url} t={t} />
       </div>
       <p className="mt-5 whitespace-pre-line text-muted">{campaign.description}</p>
       <p className="mt-6 border-t border-border pt-4 text-xs text-muted">{t.note}</p>
