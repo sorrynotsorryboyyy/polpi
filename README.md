@@ -25,7 +25,7 @@ npm run dev                  # http://localhost:3000
 2. **Vercel** : *Add New Project* → importer ce dépôt → **Root Directory : `web`**. Ajouter les variables d'environnement :
    - `DATABASE_URL` : l'URL Postgres de Railway
    - `ADMIN_TOKEN` : une longue chaîne aléatoire secrète
-   - `NEXT_PUBLIC_SITE_URL` : l'URL du site (ex. `https://polpi.gg`)
+   - `NEXT_PUBLIC_SITE_URL` : l'URL du site (ex. `https://polpibot.com`)
    - `NEXT_PUBLIC_CONTACT_EMAIL` : l'email de contact affiché dans les pages légales
 3. Déployer. Chaque push sur `main` redéploie le site.
 
