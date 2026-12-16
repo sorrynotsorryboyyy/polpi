@@ -92,6 +92,9 @@ export async function ensureSchema() {
     ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS min_watch_seconds INTEGER;
     -- 'youtube' or 'twitch' (null on YouTube campaigns created before Twitch support).
     ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS platform TEXT;
+    -- Secret part of the advertiser's private results page (<site>/<lang>/r/<token>). Random for every campaign, old ones included.
+    ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS report_token TEXT NOT NULL DEFAULT replace(gen_random_uuid()::text, '-', '');
+    CREATE UNIQUE INDEX IF NOT EXISTS campaigns_report_token_idx ON campaigns (report_token);
     -- Campaigns created before video support: detect their YouTube links once.
     UPDATE campaigns
        SET video_id = substring(url from '(?:youtube\\.com/(?:watch\\?(?:[^#]*&)?v=|shorts/|live/|embed/)|youtu\\.be/)([A-Za-z0-9_-]{11})'),

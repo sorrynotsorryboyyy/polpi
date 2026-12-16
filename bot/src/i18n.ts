@@ -88,6 +88,7 @@ const fr = {
       `L'équipe Polpi la vérifie avant diffusion. **${points} points** sont réservés : ils te seront rendus si elle est refusée.`,
     approved: (title: string, points: number, server: string) =>
       `✅ Ta campagne **${title}** pour **${server}** est acceptée : elle va être diffusée ${points} fois sur d'autres serveurs de ton thème.`,
+    report: "Suis ses résultats en direct :",
     rejected: (title: string, points: number, server: string) =>
       `Ta campagne **${title}** pour **${server}** n'a pas été acceptée. Tes ${points} points ont été rendus.`,
   },
@@ -179,6 +180,7 @@ const en: Dict = {
       `The Polpi team reviews it before it goes live. **${points} points** are set aside: you'll get them back if it's rejected.`,
     approved: (title: string, points: number, server: string) =>
       `✅ Your campaign **${title}** for **${server}** was accepted: it will be posted ${points} times on other servers in your niche.`,
+    report: "Follow its results live:",
     rejected: (title: string, points: number, server: string) =>
       `Your campaign **${title}** for **${server}** wasn't accepted. Your ${points} points were returned.`,
   },

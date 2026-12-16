@@ -32,6 +32,8 @@ export type Campaign = {
   min_watch_seconds: number | null;
   /** "youtube" or "twitch" for a video campaign (null: YouTube, or not a video). */
   platform: string | null;
+  /** Secret of the advertiser's private results page. */
+  report_token: string;
 };
 
 export type CampaignRequest = {
@@ -105,7 +107,7 @@ export async function touchGuild(guildId: string) {
 
 // ---- Campaigns ----
 
-type NewCampaign = Omit<Campaign, "id" | "active" | "max_posts" | "video_id" | "min_watch_seconds" | "platform"> & {
+type NewCampaign = Omit<Campaign, "id" | "active" | "max_posts" | "video_id" | "min_watch_seconds" | "platform" | "report_token"> & {
   max_posts?: number | null;
   request_id?: number | null;
   min_watch_seconds?: number | null;

@@ -12,7 +12,7 @@ import {
 import { NEEDED, adMessage, postNextAd } from "./ads.ts";
 import { FREQUENCIES, THEMES, frequencyLabel, themeLabel } from "./themes.ts";
 import { LANGS, asLang, count, texts, type Lang } from "./i18n.ts";
-import { PUBLIC_URL, card } from "./ui.ts";
+import { PUBLIC_URL, card, reportUrl } from "./ui.ts";
 import { promoMessage, requestMessage } from "./requests.ts";
 import { pointsCommand, promoteCommand, promoteSubmit } from "./promo.ts";
 import { MIN_PROMO_POINTS, grantWelcome, pendingPromos } from "./points.ts";
@@ -267,7 +267,7 @@ async function campaign(i: ChatInputCommandInteraction<"cached">) {
       content:
         `✅ Campagne **#${created.id}** créée (${themeLabel(created.theme)}).` +
         (created.video_id ? ` 🎬 Vidéo ${created.platform === "twitch" ? "Twitch" : "YouTube"} : une vue est qualifiée après **${created.min_watch_seconds} s** regardées sur Polpi.` : "") +
-        ` Voici l'aperçu, teste-la avec \`/publier\` :`,
+        ` Voici l'aperçu, teste-la avec \`/publier\`.\n📊 Résultats pour l'annonceur : ${reportUrl(created.report_token)}`,
       ...adMessage(created, created.url, "fr"),
       flags: MessageFlags.Ephemeral,
     });
@@ -277,7 +277,11 @@ async function campaign(i: ChatInputCommandInteraction<"cached">) {
     const id = i.options.getInteger("id", true);
     const found = await getCampaign(id);
     if (!found) return oops(i, `Pas de campagne #${id}`);
-    return i.reply({ content: `Aperçu de la campagne **#${id}** :`, ...adMessage(found, found.url, "fr"), flags: MessageFlags.Ephemeral });
+    return i.reply({
+      content: `Aperçu de la campagne **#${id}** · 📊 résultats : ${reportUrl(found.report_token)}`,
+      ...adMessage(found, found.url, "fr"),
+      flags: MessageFlags.Ephemeral,
+    });
   }
 
   if (sub === "liste") {
@@ -285,7 +289,7 @@ async function campaign(i: ChatInputCommandInteraction<"cached">) {
     if (rows.length === 0) return send(i, card("Aucune campagne", "Crée la première avec `/campagne creer`."));
     const t = texts.fr.stats;
     return send(i, card("📋 Campagnes").setDescription(rows
-      .map((c) => `${c.active ? "🟢" : "⚪"} **#${c.id} ${c.title}** · ${themeLabel(c.theme)}\n└ ${count("fr", c.posts, t.display)}${c.max_posts ? ` / ${c.max_posts}` : ""}, ${count("fr", c.clicks, t.click)}`)
+      .map((c) => `${c.active ? "🟢" : "⚪"} **#${c.id} ${c.title}** · ${themeLabel(c.theme)}\n└ ${count("fr", c.posts, t.display)}${c.max_posts ? ` / ${c.max_posts}` : ""}, ${count("fr", c.clicks, t.click)} · [résultats](<${reportUrl(c.report_token)}>)`)
       .join("\n")
       .slice(0, 4000)));
   }

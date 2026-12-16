@@ -28,7 +28,7 @@ export const NEEDED = [
  * The sponsored message: an embed clearly marked as an ad, a link button to the tracking URL,
  * and a discreet button to Polpi's site (how other advertisers and servers discover Polpi).
  */
-export function adMessage(campaign: Campaign, link: string, lang: Lang) {
+export function adMessage(campaign: Omit<Campaign, "report_token">, link: string, lang: Lang) {
   const text = texts[lang].ad;
   const embed = new EmbedBuilder()
     .setColor(COLORS.brand)

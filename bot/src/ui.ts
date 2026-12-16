@@ -2,6 +2,9 @@ import { EmbedBuilder } from "discord.js";
 
 /** Public website (always online): hosts the icon used in messages and the "add Polpi" page. */
 export const PUBLIC_URL = (process.env.PUBLIC_URL ?? "https://polpibot.com").replace(/\/$/, "");
+
+/** The advertiser's private results page for a campaign. */
+export const reportUrl = (token: string, lang = "fr") => `${PUBLIC_URL}/${lang === "en" ? "en" : "fr"}/r/${token}`;
 export const ICON_URL = `${PUBLIC_URL}/brand/polpi-icon.png`;
 
 export const COLORS = {

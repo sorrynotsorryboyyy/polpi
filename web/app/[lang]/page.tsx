@@ -3,7 +3,7 @@ import { getDictionary, hasLocale } from "@/lib/i18n";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { HowItWorks, Points, Themes, Features, Faq } from "@/components/Sections";
-import { WaitlistForm } from "@/components/WaitlistForm";
+import { InstallSection } from "@/components/InstallSection";
 import { AdvertiserForm } from "@/components/AdvertiserForm";
 import { Footer } from "@/components/Footer";
 import { NetworkStats } from "@/components/NetworkStats";
@@ -52,8 +52,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <NetworkStats dict={dict} lang={lang} className="-mt-4 mb-8 justify-center" />
           <AdvertiserForm dict={dict} lang={lang} />
         </FormSection>
-        <FormSection id="partners" title={dict.waitlist.title} subtitle={dict.waitlist.subtitle} tinted>
-          <WaitlistForm dict={dict} lang={lang} />
+        <FormSection id="partners" title={dict.install.title} subtitle={dict.install.subtitle} tinted>
+          <InstallSection dict={dict} />
         </FormSection>
         <Faq dict={dict} />
       </main>

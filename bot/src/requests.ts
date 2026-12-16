@@ -9,7 +9,7 @@ import {
 import { adMessage } from "./ads.ts";
 import { asLang, texts } from "./i18n.ts";
 import { themeLabel } from "./themes.ts";
-import { card } from "./ui.ts";
+import { card, reportUrl } from "./ui.ts";
 import { videoFields } from "./video.ts";
 import {
   approveRequest,
@@ -135,7 +135,8 @@ export async function handleRequestButton(i: ButtonInteraction) {
     return i.update({
       content:
         `✅ **Acceptée** : campagne **#${campaign.id}**, diffusée jusqu'à ${FREE_MAX_POSTS} affichages` +
-        ` (${themeLabel(campaign.theme)}).\nPréviens l'annonceur : ${request.email}`,
+        ` (${themeLabel(campaign.theme)}).\nPréviens l'annonceur : ${request.email}` +
+        `\n📊 Lien de ses résultats, à lui envoyer : ${reportUrl(campaign.report_token, request.lang)}`,
       components: [],
     });
   }
@@ -154,7 +155,8 @@ export async function handleRequestButton(i: ButtonInteraction) {
     if (!done) return already();
     const { request, campaign } = done;
     const t = texts[asLang(request.lang)].promo;
-    const told = await tellSender(i.client, request.user_id, t.approved(request.title, request.points, request.guild_name ?? ""));
+    const report = reportUrl(campaign.report_token, request.lang);
+    const told = await tellSender(i.client, request.user_id, `${t.approved(request.title, request.points, request.guild_name ?? "")}\n\n📊 ${t.report} ${report}`);
     return i.update({
       content:
         `✅ **Acceptée** : campagne **#${campaign.id}**, diffusée ${request.points} fois sur les autres serveurs` +

@@ -110,6 +110,12 @@ Variables du service : `DISCORD_TOKEN`, `OWNER_ID`, `ADMIN_GUILD_ID`, `DATABASE_
 
 N'oublie pas d'arrêter le bot lancé sur ton ordinateur : deux bots avec le même jeton publieraient en double.
 
+### Page de résultats des annonceurs
+
+Chaque campagne a un lien privé `polpibot.com/<langue>/r/<jeton>` (colonne `campaigns.report_token`, aléatoire) qui montre en direct : statut, affichages (et plafond), serveurs, portée cumulée, clics, visiteurs uniques et, pour une vidéo, vues qualifiées et durée moyenne. Les serveurs partenaires sont comptés, jamais nommés. La page n'est pas indexée.
+
+Le lien est donné dans le message de validation d'une campagne gratuite (à envoyer à l'annonceur), envoyé automatiquement à l'admin d'une campagne `/promouvoir` acceptée, et affiché par `/campagne creer`, `/campagne apercu` et `/campagne liste`.
+
 ### Vidéos YouTube et Twitch : vues qualifiées
 
 Une campagne dont le lien est une vidéo YouTube (watch, youtu.be, shorts, live), une chaîne Twitch (`twitch.tv/<chaîne>`, le live) ou une rediffusion Twitch (`twitch.tv/videos/<id>`) devient automatiquement une campagne vidéo :
