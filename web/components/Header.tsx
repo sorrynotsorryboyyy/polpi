@@ -15,8 +15,10 @@ export function Header({ dict, lang }: { dict: Dictionary; lang: Locale }) {
           <a href="#advertisers" className="hover:text-fg">{dict.nav.advertisers}</a>
           <a href="#partners" className="hover:text-fg">{dict.nav.partners}</a>
           <a href="#faq" className="hover:text-fg">{dict.nav.faq}</a>
+          <Link href={`/${lang}/dashboard`} className="font-bold text-octo hover:text-fg">{dict.nav.dashboard}</Link>
         </nav>
         <div className="flex items-center gap-3">
+          <Link href={`/${lang}/dashboard`} className="text-sm font-bold text-octo md:hidden">{dict.nav.dashboard}</Link>
           <LangSwitch lang={lang} label={dict.footer.language} />
           <a
             href="#partners"

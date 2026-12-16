@@ -138,6 +138,16 @@ Une campagne dont le lien est une vidéo YouTube (watch, youtu.be, shorts, live)
 - **Valider** : tu reçois la demande en message privé (Accepter / Refuser), comme les campagnes gratuites. Refuser rend les points. L'admin qui a envoyé la campagne est prévenu en privé.
 - Les mouvements sont enregistrés dans `point_events` (le solde est leur somme). Les points n'ont aucune valeur en argent.
 
+## Espace admin (tableau de bord)
+
+`/<lang>/dashboard` : les admins de serveurs se connectent avec Discord (scopes `identify guilds`) et voient les serveurs où ils ont le droit **Gérer le serveur**. Pour chaque serveur avec Polpi : points et historique, affichages, visiteurs uniques et vues qualifiées (total et 7 derniers jours), réglages (fréquence, thème, langue, pause) et contrôle des pubs (accepter/refuser chaque campagne, retour au mode automatique). Les serveurs sans Polpi ont un bouton d'installation qui présélectionne le serveur.
+
+- **Mise en place** (une fois) : Discord Developer Portal → ton application → **OAuth2** → ajoute le redirect `https://polpibot.com/api/auth/callback` (et `http://localhost:3000/api/auth/callback` pour tester en local), puis copie le **Client Secret** dans la variable `DISCORD_CLIENT_SECRET` sur Vercel (jamais dans le code).
+- **Sessions** : table `web_sessions` (créée par le site), cookie `polpi_session` contenant seulement un identifiant aléatoire, 7 jours. La liste des serveurs est relue chez Discord toutes les 5 minutes au plus.
+- **Sécurité** : chaque modification (`POST /api/dashboard`) vérifie la session, le droit de gérer ce serveur et l'origine de la requête.
+- Une décision prise sur le site met aussi à jour le message de validation dans Discord (le bot synchronise chaque minute).
+- Le salon des campagnes et le salon de validation se choisissent toujours dans Discord (`/setup`, `/controle validation`) : le site n'a pas le token du bot.
+
 ## Prochaines étapes
 
 1. Paiement des campagnes par les annonceurs (Stripe Checkout), une fois la micro-entreprise créée.

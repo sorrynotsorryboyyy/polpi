@@ -157,6 +157,8 @@ export async function ensureSchema() {
       decided_at  TIMESTAMPTZ,
       PRIMARY KEY (guild_id, campaign_id)
     );
+    -- Last time the review message in Discord was updated (decisions can also come from the website's dashboard).
+    ALTER TABLE guild_reviews ADD COLUMN IF NOT EXISTS synced_at TIMESTAMPTZ;
     -- Audience points: each click and qualified view is credited once (rewarded_at), detail = "visitors/views".
     ALTER TABLE clicks ADD COLUMN IF NOT EXISTS rewarded_at TIMESTAMPTZ;
     ALTER TABLE watch_sessions ADD COLUMN IF NOT EXISTS rewarded_at TIMESTAMPTZ;

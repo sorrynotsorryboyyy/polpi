@@ -79,7 +79,19 @@ export async function db() {
         qualified_at  TIMESTAMPTZ,
         flag          TEXT
       );
-      CREATE INDEX IF NOT EXISTS watch_sessions_campaign_idx ON watch_sessions (campaign_id, visitor);`
+      CREATE INDEX IF NOT EXISTS watch_sessions_campaign_idx ON watch_sessions (campaign_id, visitor);
+      -- Server admins signed in with Discord (dashboard). The cookie holds only the random id.
+      CREATE TABLE IF NOT EXISTS web_sessions (
+        id           TEXT PRIMARY KEY,
+        user_id      TEXT NOT NULL,
+        username     TEXT NOT NULL,
+        avatar       TEXT,
+        access_token TEXT NOT NULL,
+        guilds       JSONB NOT NULL DEFAULT '[]',
+        guilds_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+        expires_at   TIMESTAMPTZ NOT NULL,
+        created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+      );`
     )
     .then(() => undefined)
     .catch((err) => {

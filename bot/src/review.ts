@@ -47,10 +47,10 @@ export async function campaignsFor(guild: Pick<Guild, "guild_id" | "theme">, onl
 /** Records a decision; returns false if the campaign does not exist. */
 export async function decide(guildId: string, campaignId: number, status: ReviewStatus, userId: string | null) {
   const { rowCount } = await pool.query(
-    `INSERT INTO guild_reviews (guild_id, campaign_id, status, decided_by, decided_at)
-     SELECT $1, id, $3, $4, CASE WHEN $3 = 'pending' THEN NULL ELSE now() END FROM campaigns WHERE id = $2
+    `INSERT INTO guild_reviews (guild_id, campaign_id, status, decided_by, decided_at, synced_at)
+     SELECT $1, id, $3, $4, CASE WHEN $3 = 'pending' THEN NULL ELSE now() END, CASE WHEN $3 = 'pending' THEN NULL ELSE now() END FROM campaigns WHERE id = $2
      ON CONFLICT (guild_id, campaign_id) DO UPDATE
-       SET status = EXCLUDED.status, decided_by = EXCLUDED.decided_by, decided_at = EXCLUDED.decided_at`,
+       SET status = EXCLUDED.status, decided_by = EXCLUDED.decided_by, decided_at = EXCLUDED.decided_at, synced_at = EXCLUDED.decided_at`,
     [guildId, campaignId, status, userId]
   );
   return (rowCount ?? 0) > 0;
@@ -109,6 +109,24 @@ export async function sendNewReviews(client: Client, guild: Guild) {
   return sent;
 }
 
+/** Decisions taken on the website: the review message in Discord is updated to match. */
+async function syncDecisions(client: Client) {
+  const { rows } = await pool.query<{ guild_id: string; campaign_id: number; status: ReviewStatus; message_id: string; decided_by: string | null }>(
+    `SELECT r.guild_id, r.campaign_id, r.status, r.message_id, r.decided_by FROM guild_reviews r
+     WHERE r.message_id IS NOT NULL AND r.decided_at IS NOT NULL AND (r.synced_at IS NULL OR r.synced_at < r.decided_at)
+     LIMIT 50`
+  );
+  for (const row of rows) {
+    const guild = await getGuild(row.guild_id);
+    const campaign = await getCampaign(row.campaign_id);
+    const channel = guild && campaign ? await reviewChannel(client, guild) : null;
+    if (channel && campaign && guild) {
+      await channel.messages.edit(row.message_id, reviewMessage(campaign, asLang(guild.lang), row.status, row.decided_by)).catch(() => {});
+    }
+    await pool.query(`UPDATE guild_reviews SET synced_at = now() WHERE guild_id = $1 AND campaign_id = $2`, [row.guild_id, row.campaign_id]);
+  }
+}
+
 /** Every minute: new campaigns go to the servers that review them. */
 export function startReviewWatcher(client: Client) {
   let running = false;
@@ -120,6 +138,7 @@ export function startReviewWatcher(client: Client) {
         `SELECT * FROM guilds WHERE review_channel_id IS NOT NULL AND channel_id IS NOT NULL AND left_at IS NULL`
       );
       for (const guild of rows) await sendNewReviews(client, guild).catch((err) => console.warn(`[review] ${guild.guild_id}`, err));
+      await syncDecisions(client);
     } catch (err) {
       console.error("[review] tick failed", err);
     } finally {
