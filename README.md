@@ -4,7 +4,7 @@ La régie publicitaire des communautés Discord.
 
 - **Annonceurs** (youtubeurs, marques, produits, serveurs) : ils paient une campagne, diffusée sur les serveurs partenaires de leur thème.
 - **Serveurs partenaires** : ils ajoutent le bot, affichent les campagnes (salon et fréquence choisis par l'admin) et touchent une part des gains, calculée sur ce qui est mesuré (affichages, clics, ventes). Les membres ne sont jamais récompensés individuellement.
-- **Points Polpi** : chaque campagne affichée rapporte des points. Ils servent à lancer une campagne gratuite pour son propre serveur sur d'autres serveurs du même thème (échange de visibilité). Ils n'ont pas de valeur en argent.
+- **Points Polpi** : chaque serveur gagne des points selon l'audience réelle qu'il apporte (visiteurs uniques, vues vidéo qualifiées). Ils servent à lancer une campagne gratuite pour son propre serveur sur d'autres serveurs du même thème (échange de visibilité). Ils n'ont pas de valeur en argent.
 
 Arborescence :
 - `web/` : site vitrine et listes d'attente annonceurs et partenaires (Next.js, déployé sur Vercel).
@@ -131,7 +131,9 @@ Une campagne dont le lien est une vidéo YouTube (watch, youtu.be, shorts, live)
 
 ### Points Polpi
 
-- **Gagner** : chaque publication **automatique** rapporte 1 point au serveur, 4 maximum par 24 h (pour qu'une fréquence rapide ne serve pas à accumuler des points). `/publier` ne rapporte rien. Le premier `/setup` offre 20 points de bienvenue.
+- **Gagner (audience)** : toutes les 5 minutes, le bot crédite +2 points par visiteur unique (premier clic d'un visiteur sur le lien d'une campagne pour ce serveur) et +3 de plus par vue vidéo qualifiée non signalée. 20 points d'audience maximum par 24 h ; chaque clic et chaque vue ne sont traités qu'une fois (`rewarded_at`), le surplus au-delà du plafond n'est pas reporté.
+- **Gagner (affichages)** : chaque publication **automatique** rapporte 1 point, 4 maximum par 24 h, seulement pour les serveurs d'au moins 30 membres (pas de points pour les serveurs vides). `/publier` ne rapporte rien.
+- Les valeurs sont dans `bot/src/points.ts` (`POINTS_PER_VISITOR`, `POINTS_PER_VIEW`, `DAILY_AUDIENCE_CAP`, `MIN_MEMBERS`…). Le premier `/setup` offre 20 points de bienvenue.
 - **Dépenser** : `/promouvoir points` (10 minimum). 1 point = 1 affichage de la campagne sur un autre serveur du même thème, jamais sur le serveur lui-même. Les points sont réservés à l'envoi.
 - **Valider** : tu reçois la demande en message privé (Accepter / Refuser), comme les campagnes gratuites. Refuser rend les points. L'admin qui a envoyé la campagne est prévenu en privé.
 - Les mouvements sont enregistrés dans `point_events` (le solde est leur somme). Les points n'ont aucune valeur en argent.

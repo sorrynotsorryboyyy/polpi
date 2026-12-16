@@ -14,7 +14,11 @@ import { card } from "./ui.ts";
 import { getGuild } from "./store.ts";
 import { videoFields } from "./video.ts";
 import {
+  DAILY_AUDIENCE_CAP,
   DAILY_POINTS_CAP,
+  MIN_MEMBERS,
+  POINTS_PER_VIEW,
+  POINTS_PER_VISITOR,
   MIN_PROMO_POINTS,
   POINTS_PER_POST,
   balance,
@@ -30,10 +34,20 @@ const warn = (title: string, text: string) => card(`⚠️ ${title}`, text, "war
 export async function pointsCommand(i: ChatInputCommandInteraction<"cached">, lang: Lang) {
   const t = texts[lang].points;
   const { balance: total, earned, recent } = await pointsSummary(i.guildId);
+  // Audience rows keep "visitors/views": shown as "(3 visitors, 1 qualified view)".
+  const detailOf = (detail: string | null) => {
+    if (!detail) return "";
+    const [visitors, views] = detail.split("/").map(Number);
+    const parts = [visitors ? count(lang, visitors, t.visitors) : "", views ? count(lang, views, t.views) : ""].filter(Boolean);
+    return parts.length ? ` (${parts.join(", ")})` : "";
+  };
   const lines = recent.map(
-    (e) => `\`${e.delta > 0 ? "+" : ""}${e.delta}\` ${t.reasons[e.reason]} · <t:${Math.floor(new Date(e.created_at).getTime() / 1000)}:R>`
+    (e) => `\`${e.delta > 0 ? "+" : ""}${e.delta}\` ${t.reasons[e.reason]}${detailOf(e.detail)} · <t:${Math.floor(new Date(e.created_at).getTime() / 1000)}:R>`
   );
-  const embed = card(`🐙 ${t.title(i.guild.name)}`, t.how(POINTS_PER_POST, DAILY_POINTS_CAP)).addFields(
+  const embed = card(`🐙 ${t.title(i.guild.name)}`, t.how({
+    visitor: POINTS_PER_VISITOR, view: POINTS_PER_VIEW, post: POINTS_PER_POST,
+    postCap: DAILY_POINTS_CAP, minMembers: MIN_MEMBERS, audienceCap: DAILY_AUDIENCE_CAP,
+  })).addFields(
     { name: t.balance, value: `**${count(lang, total, t.unit)}**`, inline: true },
     { name: t.earned, value: count(lang, earned, t.unit), inline: true },
     { name: t.recent, value: lines.join("\n") || t.none },

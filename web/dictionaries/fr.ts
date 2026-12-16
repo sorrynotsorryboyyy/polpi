@@ -52,7 +52,7 @@ export const fr = {
     title: "Les points Polpi",
     subtitle: "Ton serveur aussi mérite d'être découvert.",
     list: [
-      { title: "Gagne des points", text: "Chaque campagne affichée sur ton serveur te rapporte des points, en plus de ta part des gains." },
+      { title: "Gagne des points", text: "Chaque visiteur et chaque vue vidéo que ton serveur apporte aux campagnes te rapporte des points, en plus de ta part des gains." },
       { title: "Lance ta campagne gratuite", text: "Dépense tes points pour faire connaître ton serveur, sans sortir un euro." },
       { title: "Échange de visibilité", text: "Ton serveur est montré sur d'autres serveurs de ton style : communautés, jeux, créateurs…" },
     ],
@@ -112,7 +112,7 @@ export const fr = {
     steps: [
       { title: "Invite le bot", text: "Choisis ton serveur et valide. Polpi ne demande que trois droits : voir le salon, envoyer des messages, intégrer des liens." },
       { title: "Lance /setup", text: "Le salon des annonces, la fréquence (d'une fois par heure à une fois par semaine) et le thème de ton serveur." },
-      { title: "Gagne des points", text: "20 points offerts, puis 1 point par campagne publiée. Dépense-les avec /promouvoir pour faire connaître ton serveur." },
+      { title: "Gagne des points", text: "20 points offerts, puis 2 points par visiteur unique et 3 de plus par vue vidéo qualifiée. Dépense-les avec /promouvoir pour faire connaître ton serveur." },
     ],
     button: "Ajouter Polpi à mon serveur",
     note: "Gratuit · tu gardes la main sur le salon et la fréquence · /pause ou retire le bot quand tu veux.",
@@ -169,7 +169,7 @@ export const fr = {
     list: [
       {
         q: "Combien gagne un serveur partenaire ?",
-        a: "Pendant le lancement, les campagnes sont offertes aux annonceurs : ton serveur gagne des points Polpi à chaque affichage. Ensuite, il touchera aussi une part de ce que paient les annonceurs, calculée sur les affichages et les clics mesurés.",
+        a: "Pendant le lancement, les campagnes sont offertes aux annonceurs : ton serveur gagne des points Polpi selon l'audience réelle qu'il apporte (visiteurs uniques et vues vidéo qualifiées). Ensuite, il touchera aussi une part de ce que paient les annonceurs, calculée sur les affichages et les clics mesurés.",
       },
       {
         q: "Combien coûte une campagne ?",

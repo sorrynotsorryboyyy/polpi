@@ -234,7 +234,7 @@ function messages(ids, roles) {
           title: "❓ Questions fréquentes",
           fields: [
             { name: "Combien ça coûte ?", value: "Rien pendant le lancement : les 50 premières campagnes sont offertes. Pour les serveurs, le bot est gratuit." },
-            { name: "Qu'est-ce que mon serveur y gagne ?", value: "Des points Polpi à chaque campagne publiée automatiquement (1 point, 4 par jour maximum, 20 offerts à l'installation). Ils servent à diffuser ta propre campagne sur d'autres serveurs de ton thème avec `/promouvoir`. Plus tard, les serveurs toucheront aussi une part de ce que paient les annonceurs." },
+            { name: "Qu'est-ce que mon serveur y gagne ?", value: "Des points Polpi selon l'audience réelle que ton serveur apporte : 2 points par visiteur unique, 3 de plus par vue vidéo qualifiée, et 1 point par campagne publiée à partir de 30 membres. 20 points offerts à l'installation. Ils servent à diffuser ta propre campagne sur d'autres serveurs de ton thème avec `/promouvoir`. Plus tard, les serveurs toucheront aussi une part de ce que paient les annonceurs." },
             { name: "Mes membres vont-ils être spammés ?", value: "Non : un seul message, dans le salon et à la fréquence que tu choisis, toujours marqué « Sponsorisé ». `/pause` arrête tout." },
             { name: "Est-ce que ça respecte les règles de Discord ?", value: "Oui. C'est l'admin qui installe le bot et règle tout, et Polpi ne récompense jamais les membres pour cliquer ou regarder." },
             { name: "C'est quoi une vue qualifiée ?", value: "Pour une vidéo YouTube ou un live Twitch, la personne regarde sur polpibot.com : la vue compte après 30 s réellement regardées (lecture en cours, onglet ouvert). Les robots et les doublons sont écartés." },

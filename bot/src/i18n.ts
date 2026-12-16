@@ -6,6 +6,9 @@ export const LANGS: { value: Lang; label: string }[] = [
 ];
 export const asLang = (v: string | null | undefined): Lang => (v === "en" ? "en" : "fr");
 
+/** Point rules shown on /points (values from points.ts). */
+export type Rules = { visitor: number; view: number; post: number; postCap: number; minMembers: number; audienceCap: number };
+
 const fr = {
   ad: { sponsored: "Sponsorisé · diffusé par Polpi", button: "Découvrir", watch: "Regarder la vidéo", live: "Regarder le live", about: "Diffuser ma pub" },
   help: {
@@ -17,7 +20,7 @@ const fr = {
       ["1. Configure-moi", "`/setup` : le salon, la fréquence et le thème de ton serveur."],
       ["2. Teste", "`/publier` : j'affiche une campagne tout de suite."],
       ["3. Suis tes résultats", "`/stats` : affichages et clics sur ton serveur. `/pause` pour m'arrêter."],
-      ["Points Polpi", "Chaque campagne que je publie automatiquement rapporte des points à ton serveur. `/points` pour ton solde, `/promouvoir` pour les dépenser et faire connaître ton serveur sur d'autres serveurs de ton thème."],
+      ["Points Polpi", "Ton serveur gagne des points selon l'audience réelle qu'il apporte : chaque visiteur unique et chaque vue vidéo qualifiée. `/points` pour ton solde, `/promouvoir` pour les dépenser et faire connaître ton serveur sur d'autres serveurs de ton thème."],
       ["Tu gardes le contrôle", "`/controle validation` : tu acceptes ou refuses chaque campagne avant qu'elle soit affichée. `/controle campagnes` pour voir et changer tes choix."],
       ["Langue", "`/langue` : je parle français ou anglais."],
       ["Sans spam", "Un seul message à la fréquence que tu choisis, toujours marqué « Sponsorisé ». Je ne récompense jamais les membres."],
@@ -68,10 +71,17 @@ const fr = {
     earned: "Gagnés au total",
     recent: "Derniers mouvements",
     none: "Aucun mouvement pour l'instant.",
-    how: (perPost: number, cap: number) =>
-      `Chaque campagne publiée automatiquement rapporte ${perPost} point (${cap} par jour maximum). Dépense-les avec \`/promouvoir\` : 1 point = 1 affichage de ta campagne sur un autre serveur de ton thème.`,
+    how: (r: Rules) =>
+      `**Comment gagner des points**\n` +
+      `👤 **+${r.visitor}** par visiteur unique envoyé vers une campagne\n` +
+      `▶️ **+${r.view}** de plus par vue vidéo qualifiée\n` +
+      `📣 **+${r.post}** par campagne publiée automatiquement, si ton serveur a au moins ${r.minMembers} membres (${r.postCap} par jour maximum)\n` +
+      `Points d'audience : ${r.audienceCap} par jour maximum. Les clics de robots et les vues suspectes ne comptent pas.\n\n` +
+      `Dépense-les avec \`/promouvoir\` : 1 point = 1 affichage de ta campagne sur un autre serveur de ton thème.`,
     unit: ["point", "points"],
-    reasons: { welcome: "Cadeau de bienvenue", post: "Campagne publiée", promo: "Campagne /promouvoir", refund: "Campagne refusée, points rendus" },
+    visitors: ["visiteur", "visiteurs"],
+    views: ["vue qualifiée", "vues qualifiées"],
+    reasons: { welcome: "Cadeau de bienvenue", post: "Campagne publiée", audience: "Audience", promo: "Campagne /promouvoir", refund: "Campagne refusée, points rendus" },
   },
   promo: {
     notEnough: (balance: string, min: number) => `Ton serveur a **${balance}**. Il en faut au moins ${min} pour une campagne.`,
@@ -137,7 +147,7 @@ const en: Dict = {
       ["1. Set me up", "`/setup`: your server's channel, frequency and niche."],
       ["2. Try it", "`/publier`: I post a campaign right away."],
       ["3. Track your results", "`/stats`: impressions and clicks on your server. `/pause` to stop me."],
-      ["Polpi points", "Every campaign I post automatically earns your server points. `/points` for your balance, `/promouvoir` to spend them and promote your server on other servers in your niche."],
+      ["Polpi points", "Your server earns points for the real audience it brings: every unique visitor and every qualified video view. `/points` for your balance, `/promouvoir` to spend them and promote your server on other servers in your niche."],
       ["You stay in control", "`/controle validation`: accept or refuse each campaign before it is shown. `/controle campagnes` to see and change your choices."],
       ["Language", "`/langue`: I speak French or English."],
       ["No spam", "One message at the frequency you choose, always marked \"Sponsored\". I never reward members."],
@@ -188,10 +198,17 @@ const en: Dict = {
     earned: "Earned in total",
     recent: "Latest activity",
     none: "No activity yet.",
-    how: (perPost: number, cap: number) =>
-      `Every campaign posted automatically earns ${perPost} point (up to ${cap} a day). Spend them with \`/promouvoir\`: 1 point = 1 post of your campaign on another server in your niche.`,
+    how: (r: Rules) =>
+      `**How to earn points**\n` +
+      `👤 **+${r.visitor}** per unique visitor sent to a campaign\n` +
+      `▶️ **+${r.view}** more per qualified video view\n` +
+      `📣 **+${r.post}** per campaign posted automatically, if your server has at least ${r.minMembers} members (up to ${r.postCap} a day)\n` +
+      `Audience points: up to ${r.audienceCap} a day. Bot clicks and suspicious views don't count.\n\n` +
+      `Spend them with \`/promouvoir\`: 1 point = 1 post of your campaign on another server in your niche.`,
     unit: ["point", "points"],
-    reasons: { welcome: "Welcome gift", post: "Campaign posted", promo: "/promouvoir campaign", refund: "Campaign rejected, points returned" },
+    visitors: ["visitor", "visitors"],
+    views: ["qualified view", "qualified views"],
+    reasons: { welcome: "Welcome gift", post: "Campaign posted", audience: "Audience", promo: "/promouvoir campaign", refund: "Campaign rejected, points returned" },
   },
   promo: {
     notEnough: (balance: string, min: number) => `Your server has **${balance}**. A campaign needs at least ${min}.`,

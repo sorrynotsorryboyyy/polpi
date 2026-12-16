@@ -157,6 +157,11 @@ export async function ensureSchema() {
       decided_at  TIMESTAMPTZ,
       PRIMARY KEY (guild_id, campaign_id)
     );
+    -- Audience points: each click and qualified view is credited once (rewarded_at), detail = "visitors/views".
+    ALTER TABLE clicks ADD COLUMN IF NOT EXISTS rewarded_at TIMESTAMPTZ;
+    ALTER TABLE watch_sessions ADD COLUMN IF NOT EXISTS rewarded_at TIMESTAMPTZ;
+    ALTER TABLE point_events ADD COLUMN IF NOT EXISTS detail TEXT;
+    CREATE INDEX IF NOT EXISTS clicks_unrewarded_idx ON clicks (id) WHERE rewarded_at IS NULL;
     CREATE INDEX IF NOT EXISTS posts_guild_idx ON posts (guild_id, campaign_id);
     CREATE INDEX IF NOT EXISTS clicks_code_idx ON clicks (code);
   `);

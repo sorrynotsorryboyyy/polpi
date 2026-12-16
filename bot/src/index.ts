@@ -5,6 +5,7 @@ import { texts } from "./i18n.ts";
 import { startScheduler } from "./ads.ts";
 import { handleRequestButton, startRequestWatcher } from "./requests.ts";
 import { handleReviewButton, startReviewWatcher } from "./review.ts";
+import { startAudienceCredit } from "./points.ts";
 import { markGuildLeft, upsertGuild } from "./store.ts";
 
 for (const name of ["DISCORD_TOKEN", "DATABASE_URL", "SITE_URL"]) {
@@ -57,6 +58,7 @@ client.once(Events.ClientReady, async (c) => {
   startScheduler(c);
   startRequestWatcher(c);
   startReviewWatcher(c);
+  startAudienceCredit();
 });
 
 client.on(Events.GuildCreate, (guild) => {

@@ -54,7 +54,7 @@ export const en: Dictionary = {
     title: "Polpi points",
     subtitle: "Your server deserves to be discovered too.",
     list: [
-      { title: "Earn points", text: "Every campaign shown on your server earns you points, on top of your share of the revenue." },
+      { title: "Earn points", text: "Every visitor and video view your server brings to campaigns earns you points, on top of your share of the revenue." },
       { title: "Run your free campaign", text: "Spend your points to promote your server without paying a cent." },
       { title: "Visibility exchange", text: "Your server is shown on other servers like yours: communities, games, creators…" },
     ],
@@ -114,7 +114,7 @@ export const en: Dictionary = {
     steps: [
       { title: "Invite the bot", text: "Pick your server and confirm. Polpi only asks for three permissions: view the channel, send messages, embed links." },
       { title: "Run /setup", text: "The ad channel, the frequency (from once an hour to once a week) and your server's niche." },
-      { title: "Earn points", text: "20 points to start, then 1 point per campaign posted. Spend them with /promouvoir to promote your server." },
+      { title: "Earn points", text: "20 points to start, then 2 points per unique visitor and 3 more per qualified video view. Spend them with /promouvoir to promote your server." },
     ],
     button: "Add Polpi to my server",
     note: "Free · you keep control of the channel and frequency · /pause or remove the bot anytime.",
@@ -171,7 +171,7 @@ export const en: Dictionary = {
     list: [
       {
         q: "How much does a partner server earn?",
-        a: "During launch, campaigns are free for advertisers: your server earns Polpi points for every impression. Later, it will also get a share of what advertisers pay, based on measured impressions and clicks.",
+        a: "During launch, campaigns are free for advertisers: your server earns Polpi points for the real audience it brings (unique visitors and qualified video views). Later, it will also get a share of what advertisers pay, based on measured impressions and clicks.",
       },
       {
         q: "How much does a campaign cost?",
