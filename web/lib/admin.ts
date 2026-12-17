@@ -1,8 +1,10 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
+import { ownerSession } from "./owner";
 
-/** True when the request carries ?token=ADMIN_TOKEN. */
-export function authorized(request: Request) {
+/** True when the request carries ?token=ADMIN_TOKEN, or comes from the Polpi team signed in with Discord. */
+export async function authorized(request: Request) {
+  if (await ownerSession()) return true;
   const token = new URL(request.url).searchParams.get("token");
   const expected = process.env.ADMIN_TOKEN;
   if (!expected || !token) return false;

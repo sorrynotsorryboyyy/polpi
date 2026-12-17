@@ -130,7 +130,7 @@ async function Guild({ locale, params }: { locale: Locale; params: PageProps<"/[
                 <span>
                   <span className={`font-display font-bold ${e.delta > 0 ? "text-octo" : "text-muted"}`}>{e.delta > 0 ? "+" : ""}{e.delta}</span>{" "}
                   {t.points.reasons[e.reason as keyof typeof t.points.reasons] ?? e.reason}
-                  <span className="text-muted">{e.reason === "audience" ? detail(e.detail) : ""}</span>
+                  <span className="text-muted">{e.reason === "audience" ? detail(e.detail) : e.reason === "admin" && e.detail ? ` (${e.detail})` : ""}</span>
                 </span>
                 <span className="shrink-0 text-xs text-muted">{when.format(new Date(e.created_at))}</span>
               </li>

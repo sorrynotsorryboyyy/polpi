@@ -18,7 +18,7 @@ export const DAILY_AUDIENCE_CAP = 20;
 /** Smallest /promouvoir campaign: 1 point = 1 post on another server. */
 export const MIN_PROMO_POINTS = 10;
 
-export type PointReason = "welcome" | "post" | "audience" | "promo" | "refund";
+export type PointReason = "welcome" | "post" | "audience" | "promo" | "refund" | "admin";
 export type PointEvent = { delta: number; reason: PointReason; detail: string | null; created_at: Date };
 
 export type PromoRequest = {
@@ -199,6 +199,23 @@ export async function rejectPromo(id: number) {
   } finally {
     client.release();
   }
+}
+
+/**
+ * /promouvoir requests decided in the website's admin space whose sender was not told yet.
+ * Claimed first (sender_told_at), so a message is never sent twice.
+ */
+export async function claimWebDecisions() {
+  const { rows } = await pool.query<PromoRequest & { report_token: string | null }>(
+    `WITH claimed AS (
+       UPDATE promo_requests SET sender_told_at = now()
+       WHERE id IN (SELECT id FROM promo_requests WHERE decided_via = 'web' AND sender_told_at IS NULL AND status <> 'pending' ORDER BY id LIMIT 10)
+       RETURNING *
+     )
+     SELECT c.*, g.name AS guild_name, g.lang, k.report_token
+     FROM claimed c LEFT JOIN guilds g ON g.guild_id = c.guild_id LEFT JOIN campaigns k ON k.id = c.campaign_id`
+  );
+  return rows;
 }
 
 /**

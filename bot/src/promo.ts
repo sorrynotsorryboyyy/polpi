@@ -42,7 +42,7 @@ export async function pointsCommand(i: ChatInputCommandInteraction<"cached">, la
     return parts.length ? ` (${parts.join(", ")})` : "";
   };
   const lines = recent.map(
-    (e) => `\`${e.delta > 0 ? "+" : ""}${e.delta}\` ${t.reasons[e.reason]}${detailOf(e.detail)} · <t:${Math.floor(new Date(e.created_at).getTime() / 1000)}:R>`
+    (e) => `\`${e.delta > 0 ? "+" : ""}${e.delta}\` ${t.reasons[e.reason]}${e.reason === "admin" ? (e.detail ? ` (${e.detail})` : "") : detailOf(e.detail)} · <t:${Math.floor(new Date(e.created_at).getTime() / 1000)}:R>`
   );
   const embed = card(`🐙 ${t.title(i.guild.name)}`, t.how({
     visitor: POINTS_PER_VISITOR, view: POINTS_PER_VIEW, post: POINTS_PER_POST,

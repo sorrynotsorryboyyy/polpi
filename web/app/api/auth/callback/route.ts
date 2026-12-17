@@ -23,7 +23,9 @@ export async function GET(request: NextRequest) {
   try {
     const session = await signIn(code, origin);
     if (!session) return fail("discord");
-    const res = NextResponse.redirect(saved.next ? `${dashboard}/${saved.next}` : dashboard);
+    const res = NextResponse.redirect(
+      saved.next === "admin" ? `${origin}/${lang}/admin` : saved.next ? `${dashboard}/${saved.next}` : dashboard
+    );
     res.cookies.delete({ name: STATE_COOKIE, path: "/api/auth" });
     res.cookies.set(SESSION_COOKIE, session.id, {
       httpOnly: true,

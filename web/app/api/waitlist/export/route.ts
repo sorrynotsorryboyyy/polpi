@@ -8,7 +8,7 @@ const COLUMNS = [
 
 /** GET /api/waitlist/export?token=ADMIN_TOKEN → CSV of all partner-server sign-ups. */
 export async function GET(request: Request) {
-  if (!authorized(request)) return new Response("Unauthorized", { status: 401 });
+  if (!(await authorized(request))) return new Response("Unauthorized", { status: 401 });
   const pool = await db();
   const { rows } = await pool.query(`SELECT ${COLUMNS.join(", ")} FROM waitlist ORDER BY created_at`);
   return csvResponse("polpi-partners.csv", COLUMNS, rows);

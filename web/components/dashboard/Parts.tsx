@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/i18n";
 import type { Session } from "@/lib/session";
 import { Logo } from "@/components/Logo";
 import { Mascot } from "@/components/Mascot";
+import { isOwner } from "@/lib/owner";
 
 export const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
@@ -18,6 +19,9 @@ export function DashboardBar({ locale, session, dict }: { locale: Locale; sessio
       </Link>
       {session && (
         <div className="flex items-center gap-3">
+          {isOwner(session.userId) && (
+            <Link href={`/${locale}/admin`} className="rounded-full bg-octo px-3 py-1 text-xs font-bold text-white">Admin</Link>
+          )}
           {avatar && <img src={avatar} alt="" className="h-8 w-8 rounded-full" />}
           <span className="hidden text-sm font-bold sm:inline">{session.username}</span>
           <form action={`/api/auth/logout?lang=${locale}`} method="post">

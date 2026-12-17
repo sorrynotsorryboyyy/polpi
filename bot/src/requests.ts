@@ -20,6 +20,7 @@ import {
 } from "./store.ts";
 import {
   approvePromo,
+  claimWebDecisions,
   markPromoNotified,
   rejectPromo,
   unnotifiedPromos,
@@ -89,6 +90,17 @@ async function notifyOwner(client: Client) {
   }
 }
 
+/** Requests decided in the website's admin space: the admin who sent the /promouvoir campaign is told, as with the buttons. */
+async function tellWebDecisions(client: Client) {
+  for (const r of await claimWebDecisions()) {
+    const t = texts[asLang(r.lang)].promo;
+    const text = r.status === "approved"
+      ? `${t.approved(r.title, r.points, r.guild_name ?? "")}${r.report_token ? `\n\n📊 ${t.report} ${reportUrl(r.report_token, r.lang)}` : ""}`
+      : t.rejected(r.title, r.points, r.guild_name ?? "");
+    await tellSender(client, r.user_id, text);
+  }
+}
+
 /** Checks for new requests every minute. */
 export function startRequestWatcher(client: Client) {
   if (!OWNER_ID) {
@@ -104,8 +116,13 @@ export function startRequestWatcher(client: Client) {
         warned = true;
       },
     );
+  const tellTick = () => tellWebDecisions(client).catch((err) => console.error("[requests] could not tell senders", err));
   void tick();
-  setInterval(tick, 60_000);
+  void tellTick();
+  setInterval(() => {
+    void tick();
+    void tellTick();
+  }, 60_000);
 }
 
 /** Tells the admin who sent a /promouvoir campaign what was decided (if their private messages are open). */

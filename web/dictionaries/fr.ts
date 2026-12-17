@@ -310,7 +310,7 @@ export const fr = {
       title: "Historique des points",
       none: "Aucun mouvement pour l'instant.",
       rules: "+2 par visiteur unique, +3 de plus par vue vidéo qualifiée, +1 par publication automatique à partir de 30 membres (20 points d'audience par jour au maximum). Dépense-les avec /promouvoir dans Discord.",
-      reasons: { welcome: "Cadeau de bienvenue", post: "Campagne publiée", audience: "Audience", promo: "Campagne /promouvoir", refund: "Campagne refusée, points rendus" },
+      reasons: { welcome: "Cadeau de bienvenue", post: "Campagne publiée", audience: "Audience", promo: "Campagne /promouvoir", refund: "Campagne refusée, points rendus", admin: "Ajustement de l'équipe Polpi" },
       detail: "{visitors} visiteur(s), {views} vue(s) qualifiée(s)",
     },
   },

@@ -81,7 +81,7 @@ const fr = {
     unit: ["point", "points"],
     visitors: ["visiteur", "visiteurs"],
     views: ["vue qualifiée", "vues qualifiées"],
-    reasons: { welcome: "Cadeau de bienvenue", post: "Campagne publiée", audience: "Audience", promo: "Campagne /promouvoir", refund: "Campagne refusée, points rendus" },
+    reasons: { welcome: "Cadeau de bienvenue", post: "Campagne publiée", audience: "Audience", promo: "Campagne /promouvoir", refund: "Campagne refusée, points rendus", admin: "Ajustement de l'équipe Polpi" },
   },
   promo: {
     notEnough: (balance: string, min: number) => `Ton serveur a **${balance}**. Il en faut au moins ${min} pour une campagne.`,
@@ -208,7 +208,7 @@ const en: Dict = {
     unit: ["point", "points"],
     visitors: ["visitor", "visitors"],
     views: ["qualified view", "qualified views"],
-    reasons: { welcome: "Welcome gift", post: "Campaign posted", audience: "Audience", promo: "/promouvoir campaign", refund: "Campaign rejected, points returned" },
+    reasons: { welcome: "Welcome gift", post: "Campaign posted", audience: "Audience", promo: "/promouvoir campaign", refund: "Campaign rejected, points returned", admin: "Adjustment by the Polpi team" },
   },
   promo: {
     notEnough: (balance: string, min: number) => `Your server has **${balance}**. A campaign needs at least ${min}.`,

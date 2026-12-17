@@ -80,6 +80,8 @@ export async function db() {
         flag          TEXT
       );
       CREATE INDEX IF NOT EXISTS watch_sessions_campaign_idx ON watch_sessions (campaign_id, visitor);
+      ALTER TABLE IF EXISTS promo_requests ADD COLUMN IF NOT EXISTS decided_via TEXT;
+      ALTER TABLE IF EXISTS promo_requests ADD COLUMN IF NOT EXISTS sender_told_at TIMESTAMPTZ;
       -- Server admins signed in with Discord (dashboard). The cookie holds only the random id.
       CREATE TABLE IF NOT EXISTS web_sessions (
         id           TEXT PRIMARY KEY,

@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { db } from "./db";
 import { DISCORD_CLIENT_ID } from "./bot";
+import { isOwner } from "./owner";
 
 /**
  * Server admins sign in with Discord (scopes identify + guilds) to reach their dashboard.
@@ -135,11 +136,19 @@ export async function managedGuilds(): Promise<{ session: Session; guilds: Manag
   };
 }
 
-/** The signed-in person if they can manage this server, else null. */
+/** The signed-in person if they can manage this server (or are on the Polpi team), else null. */
 export async function adminOf(guildId: string) {
   const data = await managedGuilds();
-  const guild = data?.guilds.find((g) => g.id === guildId);
-  return data && guild ? { session: data.session, guild } : null;
+  if (!data) return null;
+  const guild = data.guilds.find((g) => g.id === guildId);
+  if (guild) return { session: data.session, guild };
+  if (!isOwner(data.session.userId)) return null;
+  // The team can open any server that has Polpi, from the admin space.
+  const pool = await db();
+  const { rows } = await pool
+    .query<{ name: string | null }>(`SELECT name FROM guilds WHERE guild_id = $1 AND left_at IS NULL`, [guildId])
+    .catch(() => ({ rows: [] as { name: string | null }[] }));
+  return rows[0] ? { session: data.session, guild: { id: guildId, name: rows[0].name ?? guildId, icon: null } } : null;
 }
 
 export async function signOut() {

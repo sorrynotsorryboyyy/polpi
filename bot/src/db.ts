@@ -164,6 +164,9 @@ export async function ensureSchema() {
     ALTER TABLE watch_sessions ADD COLUMN IF NOT EXISTS rewarded_at TIMESTAMPTZ;
     ALTER TABLE point_events ADD COLUMN IF NOT EXISTS detail TEXT;
     CREATE INDEX IF NOT EXISTS clicks_unrewarded_idx ON clicks (id) WHERE rewarded_at IS NULL;
+    -- /promouvoir requests decided in the website's admin space: the bot tells the sender (sender_told_at).
+    ALTER TABLE promo_requests ADD COLUMN IF NOT EXISTS decided_via TEXT;
+    ALTER TABLE promo_requests ADD COLUMN IF NOT EXISTS sender_told_at TIMESTAMPTZ;
     CREATE INDEX IF NOT EXISTS posts_guild_idx ON posts (guild_id, campaign_id);
     CREATE INDEX IF NOT EXISTS clicks_code_idx ON clicks (code);
   `);

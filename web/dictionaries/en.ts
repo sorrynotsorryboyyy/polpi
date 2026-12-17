@@ -312,7 +312,7 @@ export const en: Dictionary = {
       title: "Points history",
       none: "No activity yet.",
       rules: "+2 per unique visitor, +3 more per qualified video view, +1 per automatic post from 30 members (up to 20 audience points a day). Spend them with /promouvoir in Discord.",
-      reasons: { welcome: "Welcome gift", post: "Campaign posted", audience: "Audience", promo: "/promouvoir campaign", refund: "Campaign rejected, points returned" },
+      reasons: { welcome: "Welcome gift", post: "Campaign posted", audience: "Audience", promo: "/promouvoir campaign", refund: "Campaign rejected, points returned", admin: "Adjustment by the Polpi team" },
       detail: "{visitors} visitor(s), {views} qualified view(s)",
     },
   },
